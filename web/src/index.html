@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B3B46" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="manifest" href="site.webmanifest" />
+    <!-- The web server replaces this block with the title and the summary of the page asked for (see deploy/web) -->
+    <!--# block name="head" -->
+    <title>Fleetly</title>
+    <meta
+      name="description"
+      content="Location de voitures en Tunisie : voitures vraiment libres, prix taxes comprises, contrat à lire avant de venir."
+    />
+    <!--# endblock -->
+    <!--# include virtual="/api/site/head?path=$request_uri" stub="head" -->
+  </head>
+  <body>
+    <fl-root></fl-root>
+    <noscript>
+      <h1>Fleetly, location de voitures en Tunisie</h1>
+      <p>
+        Des agences tunisiennes, des voitures vraiment libres, un prix complet et un contrat à lire
+        avant de venir. Activez JavaScript pour choisir vos dates et réserver.
+      </p>
+    </noscript>
+  </body>
+</html>

@@ -1,0 +1,202 @@
+<div class="fl-page-head">
+  <div>
+    <h1>{{ t('Réglages', 'Settings') }}</h1>
+  </div>
+</div>
+@if (data(); as d) {
+  <form [formRoot]="entry">
+    <h2>{{ t('Agence', 'Agency') }}</h2>
+    <div class="fl-form">
+      <fl-field [label]="t('Nom affiché', 'Displayed name')" [of]="entry.name"
+        ><input class="fl-input" type="text" [formField]="entry.name"
+      /></fl-field>
+      <fl-field [label]="t('Raison sociale', 'Legal name')" [of]="entry.legalName"
+        ><input class="fl-input" type="text" [formField]="entry.legalName"
+      /></fl-field>
+      <fl-field [label]="t('Adresse', 'Address')" [of]="entry.address"
+        ><input class="fl-input" type="text" [formField]="entry.address"
+      /></fl-field>
+      <fl-field [label]="t('Ville', 'City')" [of]="entry.city"
+        ><input class="fl-input" type="text" [formField]="entry.city"
+      /></fl-field>
+      <fl-field [label]="t('Matricule fiscal', 'Tax number')" [of]="entry.taxId"
+        ><input class="fl-input" type="text" [formField]="entry.taxId"
+      /></fl-field>
+      <fl-field [label]="t('Téléphone', 'Phone')" [of]="entry.phone"
+        ><input class="fl-input" type="tel" [formField]="entry.phone"
+      /></fl-field>
+      <fl-field label="E-mail" [of]="entry.email"
+        ><input class="fl-input" type="email" [formField]="entry.email"
+      /></fl-field>
+    </div>
+    <h2>{{ t('Règles de location', 'Rental rules') }}</h2>
+    <div class="fl-form">
+      <fl-field [label]="t('Ouverture', 'Opens at')" [of]="entry.opensAt"
+        ><input class="fl-input" type="time" [formField]="entry.opensAt"
+      /></fl-field>
+      <fl-field [label]="t('Fermeture', 'Closes at')" [of]="entry.closesAt"
+        ><input class="fl-input" type="time" [formField]="entry.closesAt"
+      /></fl-field>
+      <fl-field
+        [label]="
+          t(
+            'Préparation entre deux locations (minutes)',
+            'Preparation between two rentals (minutes)'
+          )
+        "
+        [of]="entry.preparationMinutes"
+      >
+        <input class="fl-input" type="number" [formField]="entry.preparationMinutes" />
+      </fl-field>
+      <fl-field
+        [label]="t('Retard toléré (minutes)', 'Late return allowed (minutes)')"
+        [of]="entry.lateToleranceMinutes"
+      >
+        <input class="fl-input" type="number" [formField]="entry.lateToleranceMinutes" />
+      </fl-field>
+      <fl-field
+        [label]="
+          t(
+            'Voiture gardée en attendant le paiement (heures)',
+            'Car kept while the payment is awaited (hours)'
+          )
+        "
+        [of]="entry.holdHours"
+      >
+        <input class="fl-input" type="number" [formField]="entry.holdHours" />
+      </fl-field>
+      <fl-field
+        [label]="
+          t('Annulation gratuite jusqu’à (heures avant)', 'Free cancellation up to (hours before)')
+        "
+        [of]="entry.freeCancellationHours"
+      >
+        <input class="fl-input" type="number" [formField]="entry.freeCancellationHours" />
+      </fl-field>
+      <fl-field
+        [label]="t('Gardé si annulation tardive (%)', 'Kept if cancelled late (%)')"
+        [of]="entry.feePercent"
+      >
+        <input class="fl-input" type="number" step="any" [formField]="entry.feePercent" />
+      </fl-field>
+      <fl-field
+        [label]="
+          t('Carburant manquant, par huitième (dinars)', 'Missing fuel, per eighth (dinars)')
+        "
+        [of]="entry.fuelFee"
+      >
+        <input class="fl-input" type="number" step="any" [formField]="entry.fuelFee" />
+      </fl-field>
+    </div>
+    <h2>{{ t('Suivi GPS', 'GPS tracking') }}</h2>
+    <div class="fl-form">
+      <fl-field
+        [label]="t('Alerte de vitesse au-dessus de (km/h)', 'Speed alert above (km/h)')"
+        [of]="entry.speedLimitKmh"
+      >
+        <input class="fl-input" type="number" [formField]="entry.speedLimitKmh" />
+      </fl-field>
+      <fl-field
+        [label]="t('Alerte d’arrêt après (minutes)', 'Stop alert after (minutes)')"
+        [of]="entry.idleAlertMinutes"
+      >
+        <input class="fl-input" type="number" [formField]="entry.idleAlertMinutes" />
+      </fl-field>
+      <fl-field
+        [label]="t('Positions gardées (jours)', 'Positions kept (days)')"
+        [of]="entry.positionRetentionDays"
+        [hint]="
+          t(
+            'Ensuite elles sont effacées : ce sont des données personnelles.',
+            'Then they are deleted: they are personal data.'
+          )
+        "
+      >
+        <input class="fl-input" type="number" [formField]="entry.positionRetentionDays" />
+      </fl-field>
+    </div>
+    <button matButton="filled" type="submit" [disabled]="entry().submitting()">
+      {{ t('Enregistrer les réglages', 'Save the settings') }}
+    </button>
+  </form>
+
+  <section>
+    <fl-bank-form [bank]="d.bank" (changed)="reload()" />
+  </section>
+
+  <section>
+    <h2>{{ t('Conditions du contrat', 'Terms of the contract') }}, version {{ d.termsVersion }}</h2>
+    <p class="fl-quiet">
+      {{
+        t(
+          'Une nouvelle version sert aux prochains contrats. Ceux déjà signés gardent la leur. Faites relire ce texte par un juriste.',
+          'A new version is used by the next contracts. The ones already signed keep theirs. Have this text checked by a lawyer.'
+        )
+      }}
+    </p>
+    <div class="texts">
+      <label class="fl-label"
+        >Français<textarea
+          #a
+          class="fl-input"
+          maxlength="20000"
+          [value]="fr()"
+          (input)="fr.set(a.value)"
+        ></textarea>
+      </label>
+      <label class="fl-label"
+        >English<textarea
+          #b
+          class="fl-input"
+          maxlength="20000"
+          [value]="en()"
+          (input)="en.set(b.value)"
+        ></textarea>
+      </label>
+    </div>
+    <button matButton="outlined" [disabled]="!newTerms()" (click)="saveTerms()">
+      {{ t('Enregistrer une nouvelle version', 'Save a new version') }}
+    </button>
+  </section>
+
+  <section>
+    <h2>{{ t('Règles de la loi tunisienne', 'Rules of Tunisian law') }}</h2>
+    <p class="fl-quiet">
+      {{
+        t(
+          'Chaque règle a une date : une facture utilise toujours le taux du jour.',
+          'Each rule has a date: an invoice always uses the rate of the day.'
+        )
+      }}
+    </p>
+    <div
+      class="fl-table-box"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="t('Règles de la loi, défilables', 'Rules of the law, scrollable')"
+    >
+      <table class="fl-table">
+        <thead>
+          <tr>
+            <th>{{ t('Règle', 'Rule') }}</th>
+            <th class="right">{{ t('Valeur', 'Value') }}</th>
+            <th>{{ t('Depuis le', 'Since') }}</th>
+            <th>{{ t('Source', 'Source') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rule of d.legalRules; track $index) {
+            <tr>
+              <td>{{ labels.law(rule.code) }}</td>
+              <td class="right">{{ value(rule) }}</td>
+              <td class="fl-num">{{ format.shortDay(rule.effectiveFrom) }}</td>
+              <td class="fl-quiet">{{ rule.source }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <div class="fl-loading"></div>
+}

@@ -1,0 +1,99 @@
+<main>
+  <header class="hero">
+    @for (opening of [openings()]; track opening) {
+      <div class="name">
+        <fl-logo animated />
+        <h1>Fleetly</h1>
+      </div>
+    }
+    <div class="road fl-dark">
+      <p>
+        Le logiciel des agences de location : un seul calendrier pour les clients, l'atelier et les
+        clés.
+      </p>
+      <button matButton="outlined" type="button" (click)="replay()">Rejouer l'animation</button>
+    </div>
+  </header>
+
+  <div class="sections">
+    <section aria-labelledby="logo-title">
+      <h2 id="logo-title">Le F est un calendrier</h2>
+      <p>
+        La barre verticale est la ligne « maintenant ». Les deux barres sont des réservations, et
+        elles ne se touchent jamais. Le point est la voiture.
+      </p>
+      <div class="grounds">
+        <div class="white"><fl-logo /><b>Fleetly</b></div>
+        <div class="petrol"><fl-logo /><b>Fleetly</b></div>
+        <div class="azure"><fl-logo /><b>Fleetly</b></div>
+        <div class="peach"><fl-logo /><b>Fleetly</b></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="letters-title">
+      <h2 id="letters-title">Les lettres s'étirent avec la durée</h2>
+      <p>Plus la location est longue, plus le mot prend de place, comme une route.</p>
+      <output class="days" for="days" [style.font-stretch]="daysStretch()">{{ daysText() }}</output>
+      <label class="slider">
+        <span>Durée</span>
+        <input
+          id="days"
+          type="range"
+          min="1"
+          max="21"
+          [value]="days()"
+          [attr.aria-valuetext]="daysText()"
+          (input)="setDays($event)"
+        />
+      </label>
+    </section>
+
+    <section aria-labelledby="colours-title">
+      <h2 id="colours-title">Des couleurs prises au ciel</h2>
+      <p>
+        Le bleu pétrole porte le texte et les boutons. Le rouge ne sert qu'aux pannes et aux
+        alertes.
+      </p>
+      <ul class="bands">
+        @for (colour of colours; track colour.hex) {
+          <li [class]="colour.ground" [style.flex-grow]="colour.share">
+            <b>{{ colour.name }}</b>{{ colour.hex }}
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="states-title">
+      <h2 id="states-title">Chaque état a son motif</h2>
+      <p>On les distingue aussi sans les couleurs.</p>
+      <ul class="states">
+        @for (item of states; track item.state) {
+          <li>
+            <fl-booking-bar [state]="item.state">{{ item.text }}</fl-booking-bar>
+            <span aria-hidden="true">{{ item.name }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="controls-title">
+      <h2 id="controls-title">Les commandes</h2>
+      <p>Un seul bouton plein par écran. Le bouton rouge déclare une panne, rien d'autre.</p>
+      <div class="controls">
+        <button matButton="filled" type="button">Demander cette voiture</button>
+        <button matButton="outlined" type="button">Remettre à zéro</button>
+        <button matButton="filled" type="button" class="fl-stop-button">Déclarer une panne</button>
+        <button matButton="filled" type="button" disabled>Signer et remettre les clés</button>
+      </div>
+      <div class="controls">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Kilométrage au départ</mat-label>
+          <input matInput inputmode="numeric" autocomplete="off" value="24310" />
+          <span matTextSuffix>km</span>
+        </mat-form-field>
+        <mat-checkbox>J’ai reçu la caution</mat-checkbox>
+      </div>
+      <p class="car">Citadine 118 <fl-plate plate="000 TU 0118" /></p>
+    </section>
+  </div>
+</main>

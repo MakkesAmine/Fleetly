@@ -1,0 +1,317 @@
+header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px clamp(22px, 3vw, 48px);
+  align-items: center;
+  padding: 12px;
+}
+
+.photo {
+  position: relative;
+
+  .fl-state {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 6px 15px 6px 11px;
+    border-radius: 999px;
+  }
+}
+
+.card {
+  padding: 10px 12px 10px 0;
+}
+
+h1 {
+  font-size: clamp(30px, 3.4vw, 50px);
+}
+
+.card > .fl-quiet {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 13px 18px;
+  margin: 22px 0 24px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    line-height: 1.3;
+  }
+
+  fl-icon {
+    flex: none;
+    color: #1784c4;
+  }
+
+  b {
+    font: 740 20px/1.1 var(--fl-display);
+    font-stretch: 90%;
+  }
+}
+
+.paint {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgb(11 59 70 / 0.35),
+    inset 0 5px 6px rgb(255 255 255 / 0.5);
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fl-azure-light);
+  }
+}
+
+.fl-tabs {
+  margin: 20px 0 16px;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.second {
+  margin: 26px 0 8px;
+}
+
+.plan,
+.cases,
+.next,
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  margin: 8px 0 12px;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 16px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--fl-line);
+  }
+
+  .fl-gauge {
+    grid-column: 1 / -1;
+  }
+
+  .fl-quiet,
+  button {
+    font-size: 15px;
+  }
+
+  button {
+    justify-self: end;
+    padding: 0;
+    font-weight: 550;
+  }
+}
+
+// The log reads like a road, the newest milestone first
+.log {
+  margin-top: 6px;
+  border-left: 4px dashed var(--fl-line);
+
+  li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-left: 20px;
+    padding: 9px 0 12px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: -30px;
+      width: 16px;
+      height: 14px;
+      border-radius: 8px 8px 2px 2px;
+      background: linear-gradient(180deg, var(--fl-azure) 45%, var(--fl-petrol) 45%);
+    }
+
+    &.fl-quiet::before {
+      display: none;
+    }
+  }
+
+  time,
+  .fl-quiet {
+    flex-basis: 100%;
+    color: var(--fl-grey);
+    font-size: 15px;
+  }
+
+  b {
+    margin-left: auto;
+  }
+}
+
+.cases {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+
+  li:not(.fl-quiet) {
+    display: grid;
+    gap: 9px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--fl-white);
+    box-shadow: 0 0 0 1px var(--fl-line);
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin: 0;
+  }
+
+  p {
+    font-size: 17px;
+  }
+}
+
+dt {
+  color: var(--fl-grey);
+  font-size: 15px;
+}
+
+dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.papers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 13px;
+    align-content: start;
+  }
+
+  button {
+    justify-self: start;
+    align-self: end;
+  }
+
+  .fl-facts {
+    gap: 5px 16px;
+  }
+}
+
+.life {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 54px;
+  margin: 16px 0 0;
+
+  dd {
+    font: 720 21px/1.3 var(--fl-display);
+  }
+}
+
+.next li:not(.fl-quiet) {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 15px;
+  align-items: center;
+  padding: 10px 0;
+
+  .fl-quiet {
+    display: block;
+    font-size: 15px;
+  }
+}
+
+.next .fl-quiet {
+  padding-top: 6px;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  padding: 7px 0 5px;
+  border-radius: 24px 24px 7px 7px;
+  background: linear-gradient(180deg, var(--fl-azure-light) 36px, var(--fl-white) 36px);
+  box-shadow: 0 0 0 1px var(--fl-line);
+  font-size: 13px;
+  line-height: 1.4;
+
+  b {
+    font: 760 23px/1.2 var(--fl-display);
+  }
+}
+
+.left {
+  margin-top: 8px;
+  font: 780 clamp(32px, 3.6vw, 48px) / 1.1 var(--fl-display);
+  font-stretch: 84%;
+}
+
+fl-bars {
+  display: block;
+  margin-top: 18px;
+}
+
+fl-car-plan {
+  display: block;
+  margin: 12px 0;
+}
+
+@media (max-width: 1000px) {
+  header,
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 0 10px 10px;
+  }
+}
+
+.sides .fl-state {
+  white-space: normal;
+}

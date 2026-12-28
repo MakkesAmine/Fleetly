@@ -1,0 +1,1260 @@
+[
+  {
+    "name": "fleetly_requested",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre demande {{code}} chez {{agency}} est enregistrée : {{car}}, du {{start}} au {{end}}. Pour la confirmer, payez {{amount}} avant le {{deadline}}, {{how}}. À bientôt.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "start",
+              "example": "ven. 15 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "end",
+              "example": "lun. 18 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "amount",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "deadline",
+              "example": "mer. 13 janv. 2027 à 18:00"
+            },
+            {
+              "param_name": "how",
+              "example": "à l'agence, 12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_requested",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your request {{code}} at {{agency}} is saved: {{car}}, from {{start}} to {{end}}. To confirm it, pay {{amount}} before {{deadline}}, {{how}}. See you soon.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "start",
+              "example": "Fri 15 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "end",
+              "example": "Mon 18 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "amount",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "deadline",
+              "example": "Wed 13 Jan 2027 at 18:00"
+            },
+            {
+              "param_name": "how",
+              "example": "at the agency, 12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_payment_reminder",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, la voiture {{car}} vous attend chez {{agency}} jusqu'au {{deadline}}. Il reste {{amount}} à payer pour confirmer la demande {{code}}, {{how}}. Ensuite, elle sera proposée à d'autres.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "deadline",
+              "example": "mer. 13 janv. 2027 à 18:00"
+            },
+            {
+              "param_name": "amount",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "how",
+              "example": "à l'agence, 12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_payment_reminder",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, the {{car}} is waiting for you at {{agency}} until {{deadline}}. {{amount}} is left to pay to confirm the request {{code}}, {{how}}. After that, it will be offered to others.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "deadline",
+              "example": "Wed 13 Jan 2027 at 18:00"
+            },
+            {
+              "param_name": "amount",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "how",
+              "example": "at the agency, 12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_payment_received",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, {{agency}} a bien reçu {{amount}} pour la réservation {{code}}. Reste à payer : {{balance}}. Merci.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182,140 DT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_payment_received",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, {{agency}} received {{amount}} for the reservation {{code}}. Left to pay: {{balance}}. Thank you.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182.140 TND"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_paid_too_late",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, {{agency}} a bien reçu {{amount}} pour la demande {{code}}, mais elle n'est plus valable. L'agence vous rend cette somme : appelez le {{phone}} pour choisir comment.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_paid_too_late",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, {{agency}} received {{amount}} for the request {{code}}, but it is no longer valid. The agency gives this amount back: call {{phone}} to choose how.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_refunded",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, {{agency}} vous a rendu {{amount}} {{method}} pour la réservation {{code}}. Merci.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "method",
+              "example": "en espèces"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_refunded",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, {{agency}} gave you back {{amount}} {{method}} for the reservation {{code}}. Thank you.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "amount",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "method",
+              "example": "in cash"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_confirmed",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre réservation {{code}} chez {{agency}} est confirmée : {{car}}, du {{start}} au {{end}}. Reste à payer au départ : {{balance}}. Apportez votre permis et votre pièce d'identité.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "start",
+              "example": "ven. 15 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "end",
+              "example": "lun. 18 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "balance",
+              "example": "182,140 DT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_confirmed",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your reservation {{code}} at {{agency}} is confirmed: {{car}}, from {{start}} to {{end}}. Left to pay at departure: {{balance}}. Bring your driving licence and your identity document.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "start",
+              "example": "Fri 15 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "end",
+              "example": "Mon 18 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "balance",
+              "example": "182.140 TND"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_expired",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre demande {{code}} chez {{agency}} n'a pas été payée à temps : la voiture est de nouveau proposée. Vous pouvez refaire une demande quand vous voulez. Si vous avez déjà payé, appelez le {{phone}} sans attendre.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_expired",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your request {{code}} at {{agency}} was not paid in time: the car is offered again. You can make a new request whenever you like. If you have already paid, call {{phone}} now.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_vehicle_changed",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, pour votre réservation {{code}}, {{agency}} remplace la voiture {{from}} par celle-ci : {{to}}. Le prix et la caution ne changent pas. Une question ? Appelez le {{phone}} pendant les heures d'ouverture.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "from",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "to",
+              "example": "Hyundai i10"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_vehicle_changed",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, for your reservation {{code}}, {{agency}} replaces the {{from}} with this car: {{to}}. The price and the deposit do not change. Any question? Call {{phone}} during opening hours.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "from",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "to",
+              "example": "Hyundai i10"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_cancelled_by_agency",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, {{agency}} a dû annuler votre réservation {{code}} du {{start}}. Raison : {{reason}}. Montant à vous rendre : {{refund}}. Pour en parler, appelez le {{phone}} pendant les heures d'ouverture.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "start",
+              "example": "ven. 15 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "reason",
+              "example": "la voiture est en panne"
+            },
+            {
+              "param_name": "refund",
+              "example": "183,000 DT"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_cancelled_by_agency",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, {{agency}} had to cancel your reservation {{code}} of {{start}}. Reason: {{reason}}. Amount to give back to you: {{refund}}. To talk about it, call {{phone}} during opening hours.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "start",
+              "example": "Fri 15 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "reason",
+              "example": "the car broke down"
+            },
+            {
+              "param_name": "refund",
+              "example": "183.000 TND"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_cancelled_by_customer",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre annulation de la réservation {{code}} chez {{agency}} est enregistrée. Montant à vous rendre : {{refund}}. À bientôt.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "refund",
+              "example": "183,000 DT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_cancelled_by_customer",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your cancellation of the reservation {{code}} at {{agency}} is saved. Amount to give back to you: {{refund}}. See you soon.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "refund",
+              "example": "183.000 TND"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_contract_sent",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre contrat de location {{code}} avec {{agency}} est prêt à lire et à imprimer. Vérifiez vos informations avant votre venue le {{start}}, puis signez-le à l'agence.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "start",
+              "example": "ven. 15 janv. 2027 à 09:00"
+            }
+          ]
+        }
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Lire mon contrat",
+            "url": "https://YOUR-DOMAIN/{{1}}",
+            "example": [
+              "https://YOUR-DOMAIN/a/jasmin/contract/example"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "fleetly_contract_sent",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your rental contract {{code}} with {{agency}} is ready to read and print. Check your details before you come on {{start}}, then sign it at the agency.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "start",
+              "example": "Fri 15 Jan 2027 at 09:00"
+            }
+          ]
+        }
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "URL",
+            "text": "Read my contract",
+            "url": "https://YOUR-DOMAIN/{{1}}",
+            "example": [
+              "https://YOUR-DOMAIN/a/jasmin/contract/example"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "fleetly_pickup_reminder",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre voiture vous attend chez {{agency}} le {{start}} : {{car}}, réservation {{code}}. Reste à payer : {{balance}}, plus la caution de {{deposit}}. Apportez votre permis et votre pièce d'identité. Adresse : {{place}}. Bonne route.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "start",
+              "example": "ven. 15 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182,140 DT"
+            },
+            {
+              "param_name": "deposit",
+              "example": "800,000 DT"
+            },
+            {
+              "param_name": "place",
+              "example": "12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_pickup_reminder",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your car is waiting for you at {{agency}} on {{start}}: {{car}}, reservation {{code}}. Left to pay: {{balance}}, plus the deposit of {{deposit}}. Bring your driving licence and your identity document. Address: {{place}}. Have a good trip.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "start",
+              "example": "Fri 15 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182.140 TND"
+            },
+            {
+              "param_name": "deposit",
+              "example": "800.000 TND"
+            },
+            {
+              "param_name": "place",
+              "example": "12 avenue de Carthage, Tunis"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_return_reminder",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, la voiture {{car}} est attendue chez {{agency}} le {{end}}, avec le même niveau de carburant qu'au départ. Pour la garder plus longtemps, appelez le {{phone}} avant cette date.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "lun. 18 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_return_reminder",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, the {{car}} is expected at {{agency}} on {{end}}, with the same fuel level as at departure. To keep it longer, call {{phone}} before that date.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "Mon 18 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_late",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, la voiture {{car}} devait revenir chez {{agency}} le {{end}}. Appelez le {{phone}} tout de suite pour prolonger la location ou annoncer votre heure d'arrivée. Chaque jour commencé est compté.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "lun. 18 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_late",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, the {{car}} was due back at {{agency}} on {{end}}. Call {{phone}} now to extend the rental or to give your time of arrival. Every day started is charged.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "car",
+              "example": "Kia Picanto"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "Mon 18 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "phone",
+              "example": "+216 00 000 000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_extended",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, votre location {{code}} chez {{agency}} est prolongée. Nouveau retour : {{end}}. Reste à payer : {{balance}}. Bonne route.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "lun. 18 janv. 2027 à 09:00"
+            },
+            {
+              "param_name": "balance",
+              "example": "182,140 DT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_extended",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, your rental {{code}} at {{agency}} is extended. New return: {{end}}. Left to pay: {{balance}}. Have a good trip.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "end",
+              "example": "Mon 18 Jan 2027 at 09:00"
+            },
+            {
+              "param_name": "balance",
+              "example": "182.140 TND"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_closed",
+    "language": "fr",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Bonjour {{customer}}, la voiture est bien revenue chez {{agency}} et la location {{code}} est terminée. Reste à payer : {{balance}}. Merci et à bientôt.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182,140 DT"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "fleetly_closed",
+    "language": "en",
+    "category": "UTILITY",
+    "parameter_format": "NAMED",
+    "components": [
+      {
+        "type": "BODY",
+        "text": "Hello {{customer}}, the car is back at {{agency}} and the rental {{code}} is over. Left to pay: {{balance}}. Thank you and see you soon.",
+        "example": {
+          "body_text_named_params": [
+            {
+              "param_name": "customer",
+              "example": "Lina Mansour"
+            },
+            {
+              "param_name": "agency",
+              "example": "Jasmin Location"
+            },
+            {
+              "param_name": "code",
+              "example": "R-7K2M9Q"
+            },
+            {
+              "param_name": "balance",
+              "example": "182.140 TND"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

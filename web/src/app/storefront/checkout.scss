@@ -1,0 +1,116 @@
+main {
+  padding: 18px clamp(18px, 4vw, 56px) 72px;
+}
+
+h1 {
+  margin-bottom: 26px;
+  font-size: clamp(32px, 4.4vw, 58px);
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+
+  form & {
+    margin: 12px 0 0;
+  }
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.fl-form {
+  width: 100%;
+}
+
+fl-code-form,
+fl-register-form,
+fl-sign-in-form {
+  display: block;
+  max-width: 440px;
+  margin: 18px 0;
+}
+
+fieldset {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+// The whole line answers to the finger
+.choice {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 16px;
+  border: 1.5px solid var(--fl-line);
+  border-radius: 14px;
+  background: var(--fl-white);
+  color: var(--fl-grey);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+
+  &:hover {
+    border-color: var(--fl-petrol);
+  }
+
+  &:has(:checked) {
+    border-color: var(--fl-petrol);
+    background: var(--fl-azure-light);
+    box-shadow: inset 0 0 0 1px var(--fl-petrol);
+  }
+
+  input {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    accent-color: var(--fl-petrol);
+  }
+
+  b {
+    display: block;
+    color: var(--fl-asphalt);
+  }
+}
+
+aside {
+  display: grid;
+  gap: 14px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .sides {
+    grid-template-columns: 1fr;
+  }
+
+  aside {
+    order: -1;
+  }
+}

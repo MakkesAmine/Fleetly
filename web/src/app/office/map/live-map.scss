@@ -1,0 +1,170 @@
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+}
+
+.view {
+  position: relative;
+  height: calc(100vh - 170px);
+  min-height: 430px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #dbeaf0;
+  box-shadow: 0 0 0 1.5px var(--fl-line);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.drawing ::ng-deep canvas {
+  cursor: crosshair;
+}
+
+.cut {
+  position: absolute;
+  inset: 14px 60px auto 14px;
+}
+
+.card {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: grid;
+  gap: 5px;
+  max-width: calc(100% - 28px);
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--fl-white);
+  box-shadow: 0 10px 28px rgb(11 59 70 / 0.24);
+}
+
+.side {
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  section {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 24px 6px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  .fl-spread,
+  .fl-label {
+    width: 100%;
+  }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 6px;
+  border: 0;
+  border-bottom: 2px dashed var(--fl-line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fl-white);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--fl-azure-light);
+  }
+
+  strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  small {
+    color: var(--fl-grey);
+    font-size: 14px;
+  }
+
+  b {
+    font: 740 19px/1 var(--fl-display);
+    font-stretch: 82%;
+    text-align: right;
+
+    small {
+      display: block;
+      font: 500 12px/1.3 var(--fl-text);
+    }
+  }
+
+  .fast {
+    color: var(--fl-stop);
+  }
+}
+
+:host ::ng-deep .fl-pin {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  border: 3px solid var(--fl-petrol);
+  border-radius: 50%;
+  background: var(--paint);
+  box-shadow: 0 3px 9px rgb(11 59 70 / 0.4);
+  cursor: pointer;
+
+  svg {
+    display: block;
+    width: 100%;
+    fill: var(--fl-petrol);
+    transition: rotate 0.6s;
+  }
+
+  &.stopped {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+
+    svg {
+      display: none;
+    }
+  }
+
+  &.fast {
+    border-color: var(--fl-stop);
+  }
+
+  &.chosen {
+    z-index: 2;
+    outline: 4px solid var(--fl-azure);
+  }
+}
+
+@media (max-width: 1000px) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view {
+    height: 60vh;
+  }
+
+  .side {
+    max-height: none;
+  }
+}

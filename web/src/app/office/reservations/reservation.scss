@@ -1,0 +1,130 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+h1 {
+  margin: 8px 0 4px;
+  font-size: clamp(30px, 3.6vw, 52px);
+}
+
+h2 {
+  margin-top: 10px;
+  font-size: 21px;
+}
+
+.ride {
+  width: min(260px, 70vw);
+
+  p {
+    margin-top: 8px;
+  }
+}
+
+// From one milestone to the other
+.journey {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  margin: 22px 0;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--fl-asphalt);
+  color: var(--fl-white);
+
+  b {
+    display: block;
+    font: 760 26px/1 var(--fl-display);
+    font-stretch: 80%;
+  }
+
+  i {
+    position: relative;
+    height: 5px;
+    background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 60px);
+    opacity: 0.75;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--fl-azure);
+      translate: 0 -50%;
+    }
+
+    &.half::after {
+      left: 50%;
+    }
+
+    &.done::after {
+      left: calc(100% - 16px);
+    }
+  }
+}
+
+.contract {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px 16px;
+  align-items: center;
+
+  > fl-icon {
+    width: 40px;
+    height: 40px;
+    color: #1784c4;
+  }
+
+  h2 {
+    margin: 0 0 3px;
+  }
+
+  .fl-row {
+    grid-column: 1 / -1;
+  }
+}
+
+.actions {
+  margin-bottom: 26px;
+}
+
+.wait {
+  margin-bottom: 26px;
+}
+
+// The register keeps every line: a mistake is crossed out, never erased
+.fl-sum {
+  small {
+    display: block;
+    color: var(--fl-grey);
+    font-size: 13.5px;
+  }
+
+  td:last-child {
+    vertical-align: top;
+  }
+
+  .void .line {
+    text-decoration: line-through;
+  }
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: 24px clamp(26px, 4vw, 64px);
+  align-items: start;
+}
+
+@media (max-width: 1050px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

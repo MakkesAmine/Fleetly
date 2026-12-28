@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/api/src/">
+    <Project Path="api/src/Fleetly.Domain/Fleetly.Domain.csproj" />
+    <Project Path="api/src/Fleetly.Infrastructure/Fleetly.Infrastructure.csproj" />
+    <Project Path="api/src/Fleetly.Api/Fleetly.Api.csproj" />
+    <Project Path="api/src/Fleetly.Migrator/Fleetly.Migrator.csproj" />
+    <Project Path="api/src/Fleetly.GpsSimulator/Fleetly.GpsSimulator.csproj" />
+  </Folder>
+  <Folder Name="/api/tests/">
+    <Project Path="api/tests/Fleetly.Domain.Tests/Fleetly.Domain.Tests.csproj" />
+    <Project Path="api/tests/Fleetly.Api.Tests/Fleetly.Api.Tests.csproj" />
+  </Folder>
+</Solution>

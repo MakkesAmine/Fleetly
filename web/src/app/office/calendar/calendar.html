@@ -1,0 +1,151 @@
+<div class="fl-page-head">
+  <div>
+    <h1>{{ t('Calendrier', 'Calendar') }}</h1>
+    <p>
+      {{ format.longDay(days()[0]) }} {{ t('au', 'to') }}
+      {{ format.longDay(days()[days().length - 1]) }}
+    </p>
+  </div>
+  <div class="fl-row">
+    <button matButton="outlined" (click)="turn(-7)">{{ t('Semaine avant', 'Week before') }}</button>
+    <button matButton="outlined" (click)="goToday()">{{ t("Aujourd'hui", 'Today') }}</button>
+    <button matButton="outlined" (click)="turn(7)">{{ t('Semaine après', 'Week after') }}</button>
+  </div>
+</div>
+<div class="fl-row filters">
+  <input
+    class="fl-input"
+    type="search"
+    #find
+    (input)="search.set(find.value)"
+    [placeholder]="t('Voiture, plaque ou client', 'Car, plate or customer')"
+    [attr.aria-label]="t('Chercher dans le calendrier', 'Search the calendar')"
+  />
+  <button
+    type="button"
+    class="fl-chip"
+    [attr.aria-pressed]="!className()"
+    (click)="className.set(null)"
+  >
+    {{ t('Tout le parc', 'Whole fleet') }}
+  </button>
+  @for (name of classes(); track name) {
+    <button
+      type="button"
+      class="fl-chip"
+      [attr.aria-pressed]="className() === name"
+      (click)="className.set(name)"
+    >
+      {{ name }}
+    </button>
+  }
+</div>
+
+@if (vehicles().length) {
+  <div
+    class="board"
+    #board
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="t('Calendrier des voitures, défilable', 'Calendar of the cars, scrollable')"
+  >
+    <div class="grid" [class.holding]="hold()?.moving">
+      <div class="corner"></div>
+      <div class="days" aria-hidden="true">
+        @for (day of days(); track day) {
+          <div [class.today]="day === today()">
+            {{ format.weekday(day) }}<b>{{ format.dayNumber(day) }}</b>
+          </div>
+        }
+      </div>
+      <div class="cars">
+        @for (vehicle of vehicles(); track vehicle.id) {
+          <div class="car">
+            <fl-car-photo
+              [class.broken]="broken() === vehicle.id"
+              [photo]="vehicle.photoKey"
+              [body]="vehicle.body"
+              [paint]="vehicle.paint"
+              sizes="66px"
+            />
+            <div>
+              <a [routerLink]="office.page('fleet', vehicle.id)">{{ vehicle.name }}</a>
+              <fl-plate [plate]="vehicle.plate" />
+            </div>
+            <button type="button" (click)="block(vehicle)">
+              {{ t('Panne', 'Block') }}<span class="fl-visually-hidden"> {{ vehicle.name }}</span>
+            </button>
+          </div>
+        }
+      </div>
+      <div class="lanes" [style.height.px]="vehicles().length * rowHeight">
+        @for (vehicle of vehicles(); track vehicle.id) {
+          <div
+            class="rail"
+            [style.top.px]="$index * rowHeight"
+            [class.yes]="target()?.row === $index && target()?.free"
+            [class.no]="target()?.row === $index && !target()?.free"
+          ></div>
+        }
+        @if (now(); as now) {
+          <div class="now" [style.left.%]="now.left" aria-hidden="true">
+            <span class="fl-num">{{ now.hour }}</span>
+          </div>
+        }
+        @for (bar of bars(); track bar.line.id) {
+          @let held = hold()?.moving && hold()?.bar?.line?.id === bar.line.id;
+          <div
+            class="stay"
+            [style.left.%]="bar.left"
+            [style.width.%]="bar.width"
+            [style.transform]="
+              'translateY(' + (bar.row * rowHeight + 9 + (held ? hold()!.shift : 0)) + 'px)'
+            "
+            [class.held]="held"
+            [class.shaken]="shaken() === bar.line.id"
+          >
+            <button
+              type="button"
+              [style.width.%]="bar.rental"
+              [class.movable]="bar.state === 'booked'"
+              [class.unpaid]="bar.line.status === 'PendingPayment'"
+              [title]="bar.words"
+              [attr.aria-label]="bar.words"
+              (click)="openLine(bar)"
+              (pointerdown)="grab($event, bar)"
+              (pointermove)="drag($event)"
+              (pointerup)="drop()"
+              (pointercancel)="cancel()"
+            >
+              <fl-booking-bar [state]="bar.state">{{
+                bar.line.customerName ?? bar.line.title
+              }}</fl-booking-bar>
+            </button>
+            @if (bar.rental < 100) {
+              <i [style.width.%]="100 - bar.rental"></i>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><fl-booking-bar state="booked" />{{ t('Réservée', 'Booked') }}</span>
+    <span><fl-booking-bar state="out" />{{ t('Chez le client', 'With the customer') }}</span>
+    <span><fl-booking-bar state="returned" />{{ t('Rendue', 'Returned') }}</span>
+    <span><fl-booking-bar state="workshop" />{{ t('Atelier', 'Workshop') }}</span>
+    <span><fl-booking-bar state="breakdown" />{{ t('Panne', 'Breakdown') }}</span>
+    <p>
+      {{
+        t(
+          'Glissez une réservation vers une autre voiture, ou ouvrez-la pour la déplacer au clavier. Le trait qui suit une location est le temps de préparer la voiture.',
+          'Drag a reservation to another car, or open it to move it with the keyboard. The line after a rental is the time to prepare the car.'
+        )
+      }}
+    </p>
+  </div>
+} @else if (search() || className()) {
+  <p class="fl-empty">{{ t('Aucune voiture ne correspond.', 'No car matches.') }}</p>
+} @else {
+  <div class="fl-loading"></div>
+}

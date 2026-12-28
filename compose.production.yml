@@ -1,0 +1,82 @@
+# On a server, with a domain name: HTTPS, real e-mails, a backup every night, nothing else open to the outside.
+# Write these lines in .env, then "docker compose up --build --wait" as on your own machine:
+#   COMPOSE_FILE=docker-compose.yml:compose.production.yml
+#   DOMAIN=rent.example.com
+#   SMTP_HOST=... SMTP_USER=... SMTP_PASSWORD=... EMAIL_FROM=...      (see .env.example)
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, for example rent.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+
+  web:
+    ports: !reset []
+    volumes:
+      - ./deploy/web/behind-caddy.conf:/etc/nginx/conf.d/00-visitor.conf:ro
+
+  postgres:
+    ports: !reset []
+
+  api:
+    environment:
+      Site__Url: https://${DOMAIN}
+      Email__Host: ${SMTP_HOST:?set SMTP_HOST in .env}
+      Email__Port: ${SMTP_PORT:-587}
+      # StartTls (port 587) or Tls (port 465). A password never travels in clear.
+      Email__Security: ${SMTP_SECURITY:-StartTls}
+      Email__User: ${SMTP_USER:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      Email__From: ${EMAIL_FROM:?set EMAIL_FROM in .env}
+      Email__AllowReserved: "false"
+      # Optional: without them, employees send the same words themselves with one click
+      WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WhatsApp__AccessToken: ${WHATSAPP_ACCESS_TOKEN:-}
+
+  backup:
+    image: postgis/postgis:18-3.7
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-fleetly}
+      PGUSER: ${POSTGRES_USER:-fleetly_owner}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/postgres/backup.sh:/backup.sh:ro
+      - ./deploy/postgres/restore.sh:/restore.sh:ro
+      - ${BACKUP_FOLDER:-./backups}:/backups
+    depends_on:
+      # Once the tables exist: the first backup is made at once
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'fleetly-*.dump' -mmin -1560 | grep -q ."]
+      interval: 1m
+      start_period: 2m
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # Only on a developer's machine: every message stops there
+  mailpit:
+    profiles: [local]
+
+  # Only for the demo agencies. Real trackers send their positions to /api/tracking/positions.
+  gps-simulator:
+    profiles: [demo]
+
+volumes:
+  caddy-data:
+  caddy-config:

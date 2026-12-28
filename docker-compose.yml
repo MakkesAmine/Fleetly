@@ -1,0 +1,139 @@
+# The whole application on one machine.
+#   docker compose up --build --wait   start and wait until every service is healthy
+#   docker compose down                stop (data kept)    |    docker compose down -v   stop and erase data
+# Then open http://127.0.0.1:8090 for the application, and http://127.0.0.1:8025 for the e-mails it sends.
+# Passwords come from a local .env file (see .env.example). Ports are bound to 127.0.0.1 only.
+# On a server, add compose.production.yml: HTTPS, real e-mails, backups.
+
+name: fleetly
+
+services:
+  postgres:
+    # PostgreSQL 18 with PostGIS 3.7
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fleetly}
+      POSTGRES_USER: ${POSTGRES_USER:-fleetly_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      FLEETLY_APP_PASSWORD: ${FLEETLY_APP_PASSWORD:?set FLEETLY_APP_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5436}:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data in a versioned folder under /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres/20-app-role.sh:/docker-entrypoint-initdb.d/20-app-role.sh:ro
+    healthcheck:
+      # Over TCP: the temporary server used while the image initializes only listens on a socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    restart: unless-stopped
+
+  # Runs once at each start, with the owner of the database, then stops: tables, internal secrets, demo data.
+  migrate:
+    image: fleetly-server
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    working_dir: /app/migrator
+    entrypoint: ["dotnet", "Fleetly.Migrator.dll"]
+    environment:
+      ConnectionStrings__Owner: Host=postgres;Database=${POSTGRES_DB:-fleetly};Username=${POSTGRES_USER:-fleetly_owner};Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      ConnectionStrings__Fleetly: Host=postgres;Database=${POSTGRES_DB:-fleetly};Username=fleetly_app;Password=${FLEETLY_APP_PASSWORD};GSS Encryption Mode=Disable
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    volumes:
+      - secrets-gps:/run/fleetly/gps
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 512m
+    restart: "no"
+
+  api:
+    image: fleetly-server
+    environment:
+      # The limited role only: it cannot create a table nor read another agency
+      ConnectionStrings__Fleetly: Host=postgres;Database=${POSTGRES_DB:-fleetly};Username=fleetly_app;Password=${FLEETLY_APP_PASSWORD};GSS Encryption Mode=Disable
+      # The address written in the messages
+      Site__Url: http://127.0.0.1:${WEB_PORT:-8090}
+      # On this machine every e-mail stops in Mailpit: nobody receives one by mistake
+      Email__Host: mailpit
+      Email__Port: "1025"
+      Email__Security: None
+      Email__From: messages@fleetly.example
+      Email__AllowReserved: "true"
+      # The certificate that locks the keys of the sessions
+      Keys__Directory: /run/fleetly/keys
+      # Attempts per minute and per address, against password guessing. The browser tests need more.
+      RateLimits__SignIn: ${SIGN_IN_PER_MINUTE:-10}
+      # Where the web server lives: only its word is trusted about the address of a visitor
+      Proxy__Networks__0: 172.16.0.0/12
+      Proxy__Networks__1: 192.168.0.0/16
+    volumes:
+      - keys:/run/fleetly/keys
+    # No port: the web server is the only way in, so the address of a visitor cannot be forged
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no curl: bash opens the connection itself
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # A mailbox for this machine: it shows what customers and employees would receive
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_MAX_MESSAGES: 2000
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 64m
+    restart: unless-stopped
+
+  # Stands in for the GPS boxes of the demo agencies: no real vehicle is tracked
+  gps-simulator:
+    image: fleetly-server
+    working_dir: /app/gps
+    entrypoint: ["dotnet", "Fleetly.GpsSimulator.dll"]
+    environment:
+      Gps__Api: http://api:8080
+    volumes:
+      - secrets-gps:/run/fleetly/gps:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  keys:
+  secrets-gps:

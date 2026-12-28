@@ -1,0 +1,188 @@
+<fl-ground />
+<header>
+  <a class="brand" routerLink="/"><fl-logo />Fleetly</a>
+  <fl-language-switch />
+  <button matButton="outlined" (click)="leave()">{{ t('Se déconnecter', 'Sign out') }}</button>
+</header>
+<main>
+  @if (session.account(); as account) {
+    <section class="fl-sheet me">
+      <div class="face">
+        <fl-avatar [name]="account.fullName" [src]="session.photo()" />
+        <label class="camera" [class.busy]="sending()">
+          <fl-icon name="camera" />
+          <span class="fl-visually-hidden">{{
+            account.photoVersion
+              ? t('Changer ma photo', 'Change my photo')
+              : t('Ajouter ma photo', 'Add my photo')
+          }}</span>
+          <input
+            #file
+            class="fl-visually-hidden"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            [disabled]="sending()"
+            (change)="take(file)"
+          />
+        </label>
+      </div>
+      <div>
+        <h1>{{ t('Mon compte', 'My account') }}</h1>
+        <p class="name">{{ account.fullName }}</p>
+        <p class="fl-quiet">
+          {{ account.email }}<br />{{ t('Compte ouvert le', 'Account opened on') }}
+          {{ format.shortDay(account.memberSince) }}
+        </p>
+        @if (account.photoVersion) {
+          <button type="button" class="fl-link" (click)="drop()">
+            {{ t('Retirer ma photo', 'Remove my photo') }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (!account.emailConfirmed) {
+      <section class="fl-sheet">
+        <h2>{{ t('Confirmez votre adresse', 'Confirm your address') }}</h2>
+        <fl-code-form />
+      </section>
+    }
+
+    @for (agency of session.agencies(); track agency.slug) {
+      <section class="agency fl-dark" [attr.aria-label]="agency.name">
+        <div>
+          <h2>{{ agency.name }}</h2>
+          <p>{{ agency.city }}</p>
+        </div>
+        <dl>
+          <div>
+            <dt>{{ t('Mon poste', 'My job') }}</dt>
+            <dd>{{ agency.jobTitle || labels.role(agency.role) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('Mes droits', 'My access') }}</dt>
+            <dd>{{ labels.role(agency.role) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('Dans l’équipe depuis', 'In the team since') }}</dt>
+            <dd>{{ format.shortDay(agency.since) }}</dd>
+          </div>
+        </dl>
+        <a [routerLink]="['/office', agency.slug, 'today']"
+          >{{ t('Ouvrir l’espace de l’agence', 'Open the agency office') }}<fl-icon name="right"
+        /></a>
+      </section>
+    }
+
+    <section class="fl-sheet">
+      <h2>{{ t('Mes informations', 'My details') }}</h2>
+      <p class="fl-quiet">
+        {{
+          t(
+            'Elles remplissent d’avance vos prochaines réservations, et restent entre vous et les agences où vous louez ou travaillez.',
+            'They fill in your next bookings, and stay between you and the agencies where you rent or work.'
+          )
+        }}
+      </p>
+      <form [formRoot]="profile">
+        <div class="fl-form">
+          <fl-field [label]="t('Prénom et nom', 'Full name')" [of]="profile.fullName"
+            ><input class="fl-input" type="text" autocomplete="name" [formField]="profile.fullName"
+          /></fl-field>
+          <fl-field
+            [label]="t('Date de naissance', 'Date of birth')"
+            [optional]="true"
+            [of]="profile.birthDate"
+            ><input
+              class="fl-input"
+              type="date"
+              autocomplete="bday"
+              [formField]="profile.birthDate"
+          /></fl-field>
+          <fl-field [label]="t('Téléphone', 'Phone')" [optional]="true" [of]="profile.phone"
+            ><input class="fl-input" type="tel" autocomplete="tel" [formField]="profile.phone"
+          /></fl-field>
+          <fl-field [label]="t('Ville', 'City')" [optional]="true" [of]="profile.city"
+            ><input
+              class="fl-input"
+              type="text"
+              autocomplete="address-level2"
+              [formField]="profile.city"
+          /></fl-field>
+          <fl-field
+            class="address"
+            [label]="t('Adresse', 'Address')"
+            [optional]="true"
+            [of]="profile.address"
+            ><input
+              class="fl-input"
+              type="text"
+              autocomplete="street-address"
+              [formField]="profile.address"
+          /></fl-field>
+        </div>
+        <button matButton="filled" type="submit" [disabled]="profile().submitting()">
+          {{ t('Enregistrer', 'Save') }}
+        </button>
+      </form>
+    </section>
+
+    <section class="fl-sheet">
+      <details>
+        <summary>{{ t('Changer mon mot de passe', 'Change my password') }}</summary>
+        <form [formRoot]="password">
+          <div class="fl-form">
+            <fl-field [label]="t('Mot de passe actuel', 'Current password')" [of]="password.current"
+              ><input
+                class="fl-input"
+                type="password"
+                autocomplete="current-password"
+                [formField]="password.current"
+            /></fl-field>
+            <fl-field
+              [label]="t('Nouveau mot de passe', 'New password')"
+              [of]="password.next"
+              [hint]="
+                t(
+                  'Vos autres appareils seront déconnectés.',
+                  'Your other devices will be signed out.'
+                )
+              "
+              ><input
+                class="fl-input"
+                type="password"
+                autocomplete="new-password"
+                [formField]="password.next"
+            /></fl-field>
+          </div>
+          <button matButton="filled" type="submit">
+            {{ t('Changer le mot de passe', 'Change the password') }}
+          </button>
+        </form>
+      </details>
+      <details>
+        <summary>{{ t('Supprimer mon compte', 'Delete my account') }}</summary>
+        <form [formRoot]="deletion">
+          <p>
+            {{
+              t(
+                "Votre nom, votre photo et vos coordonnées sont effacés. Les contrats et factures signés restent chez l'agence, comme la loi l'exige.",
+                'Your name, photo and contact details are erased. Signed contracts and invoices stay with the agency, as the law requires.'
+              )
+            }}
+          </p>
+          <fl-field [label]="t('Mot de passe', 'Password')" [of]="deletion.password"
+            ><input
+              class="fl-input"
+              type="password"
+              autocomplete="current-password"
+              [formField]="deletion.password"
+          /></fl-field>
+          <button matButton="filled" class="fl-stop-button" type="submit">
+            {{ t('Supprimer définitivement', 'Delete for good') }}
+          </button>
+        </form>
+      </details>
+    </section>
+  }
+</main>

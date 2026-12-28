@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.data
+backups
+guide
+docs
+**/bin
+**/obj
+**/node_modules
+web/dist
+web/.angular
+web/test-results
+web/playwright-report

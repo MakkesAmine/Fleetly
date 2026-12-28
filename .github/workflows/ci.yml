@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (format, build, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - run: dotnet restore --locked-mode
+      - run: dotnet format --no-restore --verify-no-changes
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release
+      - name: No package with a known vulnerability
+        run: |
+          set -o pipefail
+          dotnet package list --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt
+
+  web:
+    name: Web (format, build, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NG_CLI_ANALYTICS: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  whole:
+    name: The whole application in Docker, tried in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Throwaway .env (random, used for nothing else)
+        run: |
+          for name in POSTGRES_PASSWORD FLEETLY_APP_PASSWORD DEMO_PASSWORD; do
+            printf '%s=%s\n' "$name" "$(openssl rand -hex 12)" >> .env
+          done
+      - run: echo SIGN_IN_PER_MINUTE=300 >> .env
+      - name: The files for a server are valid
+        run: docker compose -f docker-compose.yml -f compose.production.yml config --quiet
+        env: { DOMAIN: rent.example.com, SMTP_HOST: smtp.example.com, EMAIL_FROM: messages@rent.example.com }
+      # The first start writes the demo year
+      - run: docker compose up --build --wait --wait-timeout 420
+      - run: curl --fail --silent --output /dev/null http://localhost:8090/api/agencies/jasmin
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Journeys of the customers and of the agencies
+        working-directory: web
+        run: |
+          export DEMO_PASSWORD="$(sed -n 's/^DEMO_PASSWORD=//p' ../.env)"
+          PLAYWRIGHT_BASE_URL=http://localhost:8090 npm run test:e2e
+      - name: Logs when something failed
+        if: failure()
+        run: docker compose logs --tail 80

@@ -1,0 +1,282 @@
+<main>
+  <fl-road-scene
+    [hour]="skyHour()"
+    [position]="position()"
+    [body]="star()?.body ?? 'Hatch'"
+    [paint]="star()?.paint ?? '#f0765e'"
+  >
+    <div class="over">
+      <fl-agency-header />
+      <div class="title">
+        <h1>{{ t("Votre voiture, à l'heure près.", 'Your car, to the hour.') }}</h1>
+        <p>
+          {{
+            t(
+              "Posez le départ et le retour sur la route. Le prix complet s'affiche tout de suite.",
+              'Place the pick-up and the return on the road. The full price appears at once.'
+            )
+          }}
+        </p>
+      </div>
+    </div>
+  </fl-road-scene>
+
+  <fl-days-road
+    [today]="today()"
+    [(start)]="start"
+    [(from)]="fromDay"
+    [(to)]="toDay"
+    [most]="most()"
+    (settled)="remember()"
+  />
+
+  <section class="settings" [attr.aria-label]="t('Durée et heures', 'Length and hours')">
+    <p class="length">
+      <span [style.font-stretch]="stretch(days())">{{ i18nDays() }}</span>
+      <small
+        >{{ t('Du', 'From') }} {{ format.moment(wanted().from) }} {{ t('au', 'to') }}
+        {{ format.moment(wanted().to) }}</small
+      >
+    </p>
+    <fieldset>
+      <legend>{{ t('Départ', 'Pick-up') }}</legend>
+      <input
+        #first
+        class="fl-input"
+        type="date"
+        [min]="today()"
+        [value]="fromDay()"
+        [attr.aria-label]="t('Date de départ', 'Pick-up date')"
+        (change)="plan(first.value, toDay())"
+      />
+      <output class="fl-num">{{ hours(fromHour()) }}</output>
+      <input
+        #a
+        type="range"
+        step="0.5"
+        [min]="opens()"
+        [max]="closes()"
+        [value]="fromHour()"
+        [attr.aria-label]="t('Heure de départ', 'Pick-up time')"
+        [attr.aria-valuetext]="hours(fromHour())"
+        (input)="setHour('from', a.value)"
+        (change)="remember()"
+      />
+    </fieldset>
+    <fieldset>
+      <legend>{{ t('Retour', 'Return') }}</legend>
+      <input
+        #last
+        class="fl-input"
+        type="date"
+        [min]="fromDay()"
+        [value]="toDay()"
+        [attr.aria-label]="t('Date de retour', 'Return date')"
+        (change)="plan(fromDay(), last.value)"
+      />
+      <output class="fl-num">{{ hours(toHour()) }}</output>
+      <input
+        #b
+        type="range"
+        step="0.5"
+        [min]="opens()"
+        [max]="closes()"
+        [value]="toHour()"
+        [attr.aria-label]="t('Heure de retour', 'Return time')"
+        [attr.aria-valuetext]="hours(toHour())"
+        (input)="setHour('to', b.value)"
+        (change)="remember()"
+      />
+    </fieldset>
+    <div class="ready" role="group" [attr.aria-label]="t('Durées courantes', 'Usual lengths')">
+      @for (length of lengths; track length) {
+        @if (length <= most()) {
+          <button
+            type="button"
+            class="fl-chip"
+            [attr.aria-pressed]="days() === length"
+            (click)="plan(fromDay(), dayAfter(length))"
+          >
+            {{ i18nLength(length) }}
+          </button>
+        }
+      }
+      <span>{{ t('Jusqu’à', 'Up to') }} {{ most() }} {{ t('jours.', 'days.') }}</span>
+    </div>
+  </section>
+
+  <section class="offers" [attr.aria-busy]="search.isLoading()">
+    <div class="filters fl-glass">
+      <h2 aria-live="polite">
+        @if (failure()) {
+          {{ t('Changez vos dates', 'Change your dates') }}
+        } @else if (offers()) {
+          {{ i18nFree() }}
+        } @else {
+          {{ t('Recherche des voitures…', 'Looking for cars…') }}
+        }
+      </h2>
+      <button
+        type="button"
+        class="fl-chip"
+        [attr.aria-pressed]="!className()"
+        (click)="className.set(null)"
+      >
+        {{ t('Toutes', 'All') }}
+      </button>
+      @for (name of classes(); track name) {
+        <button
+          type="button"
+          class="fl-chip"
+          [attr.aria-pressed]="className() === name"
+          (click)="className.set(name)"
+        >
+          {{ name }}
+        </button>
+      }
+      <button
+        type="button"
+        class="fl-chip"
+        [attr.aria-pressed]="automatic()"
+        (click)="automatic.set(!automatic())"
+      >
+        {{ t('Boîte automatique', 'Automatic gearbox') }}
+      </button>
+    </div>
+
+    @if (failure()) {
+      <p class="fl-notice">{{ failure() }}</p>
+    } @else if (!offers()) {
+      <div class="fl-loading"></div>
+    } @else {
+      <ul class="lanes">
+        @for (offer of offers(); track offer.id) {
+          <li [class.taken]="!offer.free" [class.open]="offer.free && open() === offer.id">
+            <div class="lane">
+              <fl-car-photo
+                [photo]="offer.photoKey"
+                [body]="offer.body"
+                [paint]="offer.paint"
+                sizes="(max-width: 620px) 40vw, 250px"
+              />
+              <div>
+                <h3>{{ offer.name }}</h3>
+                <p>{{ offer.className }}{{ offer.modelYear ? ', ' + offer.modelYear : '' }}</p>
+                <ul class="facts">
+                  <li><fl-icon name="person" />{{ offer.seats }} {{ t('places', 'seats') }}</li>
+                  <li><fl-icon name="gearbox" />{{ labels.gearbox(offer.gearbox) }}</li>
+                  <li><fl-icon name="fuel" />{{ labels.fuel(offer.fuel) }}</li>
+                </ul>
+              </div>
+              <div class="calendar">
+                <div class="bar" aria-hidden="true">
+                  @for (period of offer.busy; track period.from) {
+                    <i
+                      [style.left.%]="at(period.from)"
+                      [style.width.%]="at(period.to) - at(period.from)"
+                    ></i>
+                  }
+                  <u
+                    [style.left.%]="at(wanted().from)"
+                    [style.width.%]="at(wanted().to) - at(wanted().from)"
+                  ></u>
+                </div>
+                <p>
+                  @if (offer.free) {
+                    {{ t('Libre sur toute la période', 'Free for the whole period') }}
+                  } @else if (offer.freeFrom) {
+                    {{ t('Libre dès le', 'Free from') }} {{ format.moment(offer.freeFrom) }}
+                  } @else {
+                    {{ t('Prise ces prochaines semaines', 'Taken for the coming weeks') }}
+                  }
+                </p>
+              </div>
+              <div class="price">
+                @if (offer.free) {
+                  <b class="fl-num">{{ format.money(offer.price.totalMillimes) }}</b>
+                  <span>{{ t('tout compris', 'all included') }}</span>
+                  <button
+                    [matButton]="open() === offer.id ? 'outlined' : 'filled'"
+                    [attr.aria-expanded]="open() === offer.id"
+                    (click)="toggle(offer)"
+                  >
+                    {{
+                      open() === offer.id
+                        ? t('Refermer', 'Close')
+                        : t('Voir le prix', 'See the price')
+                    }}<span class="fl-visually-hidden"> {{ offer.name }}</span>
+                  </button>
+                } @else if (offer.freeFrom) {
+                  <button matButton="outlined" (click)="shift(offer)">
+                    {{ t('Décaler mes dates', 'Move my dates')
+                    }}<span class="fl-visually-hidden"> {{ offer.name }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+            @if (offer.free) {
+              <div class="detail" [attr.inert]="open() === offer.id ? null : ''">
+                <div>
+                  <div class="bill">
+                    <figure>
+                      @if (open() === offer.id) {
+                        <fl-car-photo
+                          [photo]="offer.photoKey"
+                          [body]="offer.body"
+                          [paint]="offer.paint"
+                          [alt]="offer.name"
+                          sizes="(max-width: 900px) 92vw, 46vw"
+                          big
+                        />
+                      }
+                      <figcaption>
+                        {{
+                          t(
+                            'Photo du modèle : la couleur et la finition peuvent changer.',
+                            'Photo of the model: colour and trim may differ.'
+                          )
+                        }}
+                      </figcaption>
+                    </figure>
+                    <div class="fl-stack">
+                      <fl-price-table [quote]="offer.price" />
+                      <p>
+                        {{ t('Caution de', 'A deposit of') }}
+                        {{ format.dinars(offer.depositMillimes) }}
+                        {{
+                          t(
+                            'à déposer au départ, rendue au retour.',
+                            'is left at pick-up and given back at the return.'
+                          )
+                        }}
+                        {{ t('Conducteur :', 'Driver:') }} {{ offer.minDriverAge }}
+                        {{ t('ans au moins, permis depuis', 'or older, licence held for') }}
+                        {{ offer.minLicenseYears }}
+                        {{ t('ans.', 'years.') }}
+                      </p>
+                      <a
+                        matButton="filled"
+                        [routerLink]="['/a', agency.slug(), 'book', offer.id]"
+                        [queryParams]="query()"
+                        >{{ t('Réserver cette voiture', 'Book this car') }}</a
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="fl-empty">
+            {{
+              t(
+                'Aucune voiture de ce type. Enlevez un filtre.',
+                'No car of this kind. Remove a filter.'
+              )
+            }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

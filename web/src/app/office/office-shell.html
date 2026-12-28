@@ -1,0 +1,91 @@
+<fl-ground />
+<a class="skip" href="#content" (click)="skip($event)">{{
+  t('Aller au contenu', 'Skip to content')
+}}</a>
+<aside class="fl-dark" [attr.aria-label]="t('Agence et compte', 'Agency and account')">
+  <a class="brand" [routerLink]="office.page('today')">
+    <fl-logo />
+    <span
+      >{{ store.profile()?.name ?? 'Fleetly' }}<small>{{ store.profile()?.city }}</small></span
+    >
+  </a>
+  <nav [attr.aria-label]="t('Espace de l’agence', 'Agency office')">
+    @for (item of sections(); track item.icon) {
+      <a
+        [routerLink]="office.page(item.pages[0].path)"
+        [class.here]="item === section()"
+        [attr.aria-current]="item === section() ? 'true' : null"
+      >
+        <fl-icon [name]="item.icon" /><span class="long">{{ item.name }}</span
+        ><span class="short" aria-hidden="true">{{ item.short ?? item.name }}</span>
+        @if (item.icon === 'today' && open()) {
+          <b class="fl-count alert"
+            >{{ open()
+            }}<span class="fl-visually-hidden"> {{ t('alertes ouvertes', 'open alerts') }}</span></b
+          >
+        }
+      </a>
+    }
+  </nav>
+  <button type="button" class="who" [matMenuTriggerFor]="mine">
+    <fl-avatar [name]="session.account()?.fullName ?? ''" [src]="session.photo()" />
+    <span class="name"
+      ><strong>{{ session.account()?.fullName }}</strong
+      ><small>{{ job() }}</small></span
+    >
+    <fl-icon name="up" />
+    <span class="line" [class.off]="!live.connected()">{{
+      live.connected() ? t('En direct', 'Live') : t('Reconnexion…', 'Reconnecting…')
+    }}</span>
+  </button>
+  <mat-menu #mine="matMenu" class="fl-menu" yPosition="above">
+    <a mat-menu-item routerLink="/account"
+      ><fl-icon name="person" />{{ t('Mon compte', 'My account') }}</a
+    >
+    <a mat-menu-item [routerLink]="['/a', store.slug()]"
+      ><fl-icon name="store" />{{ t('Voir la vitrine', 'See the storefront') }}</a
+    >
+    @for (agency of others(); track agency.slug) {
+      <a mat-menu-item [routerLink]="['/office', agency.slug, 'today']"
+        ><fl-icon name="agency" />{{ t('Passer chez', 'Go to') }} {{ agency.name }}</a
+      >
+    }
+    <button mat-menu-item (click)="turn()">
+      <fl-icon name="globe" />{{ i18n.lang() === 'fr' ? 'English' : 'Français' }}
+    </button>
+    <button mat-menu-item (click)="leave()">
+      <span class="leave"><fl-icon name="leave" />{{ t('Se déconnecter', 'Sign out') }}</span>
+    </button>
+  </mat-menu>
+</aside>
+<div class="place">
+  @if (section(); as section) {
+    <header class="fl-glass">
+      <nav class="fl-tabs" [attr.aria-label]="section.name">
+        @for (page of section.pages; track page.path) {
+          <a
+            [routerLink]="office.page(page.path)"
+            routerLinkActive="here"
+            ariaCurrentWhenActive="page"
+          >
+            {{ page.name }}
+            @if (page.path === 'alerts' && open()) {
+              <b class="fl-count alert">{{ open() }}</b>
+            }
+          </a>
+        }
+      </nav>
+      @if (!booking()) {
+        <a
+          [attr.aria-label]="t('Nouvelle réservation', 'New reservation')"
+          class="new"
+          [routerLink]="office.page('reservations', 'new')"
+          ><fl-icon name="calendarPlus" /><span>{{
+            t('Nouvelle réservation', 'New reservation')
+          }}</span></a
+        >
+      }
+    </header>
+  }
+  <main id="content" tabindex="-1"><router-outlet /></main>
+</div>

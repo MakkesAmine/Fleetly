@@ -1,0 +1,273 @@
+:host {
+  --in: #1784c4;
+  --out: #d9663f;
+}
+
+// One screen answers the morning questions: what is left, how busy, what waits
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.result {
+  grid-column: span 5;
+}
+
+.use {
+  grid-column: span 3;
+}
+
+.todo {
+  grid-column: span 4;
+}
+
+.year,
+.cars {
+  grid-column: span 8;
+}
+
+.state,
+.kinds {
+  grid-column: span 4;
+}
+
+.year {
+  display: flex;
+  flex-direction: column;
+}
+
+.kinds {
+  align-self: start;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+.in {
+  background: var(--in);
+}
+
+.out {
+  background: var(--out);
+}
+
+.sum {
+  font: 780 clamp(38px, 4.2vw, 62px) / 1 var(--fl-display);
+  font-stretch: 84%;
+}
+
+.split {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 18px 0 14px;
+
+  i {
+    border-radius: 4px;
+    transition: flex 0.6s var(--fl-soft);
+  }
+}
+
+.result dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0;
+
+  dt {
+    color: var(--fl-grey);
+    font-size: 15px;
+  }
+
+  dt i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 7px;
+    border-radius: 3px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .change {
+    color: var(--fl-grey);
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.use {
+  text-align: center;
+
+  p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
+.ring {
+  position: relative;
+  width: 132px;
+  margin: 4px auto 10px;
+
+  svg {
+    display: block;
+    rotate: -90deg;
+  }
+
+  circle {
+    fill: none;
+    stroke: #dfeaee;
+    stroke-width: 11;
+  }
+
+  .part {
+    stroke: var(--in);
+    transition: stroke-dasharray 0.7s var(--fl-soft);
+  }
+
+  strong {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 780 30px/1 var(--fl-display);
+    font-stretch: 84%;
+  }
+}
+
+.todo {
+  ul {
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px;
+    border-radius: 12px;
+    color: inherit;
+    font-weight: 570;
+    text-decoration: none;
+    transition: background 0.2s;
+
+    &:hover {
+      background: var(--fl-azure-light);
+    }
+  }
+
+  b {
+    margin-left: auto;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--fl-petrol);
+    color: var(--fl-white);
+    line-height: 26px;
+  }
+
+  .none {
+    color: var(--fl-grey);
+    font-weight: 450;
+
+    b {
+      background: none;
+      color: inherit;
+    }
+  }
+}
+
+.state .fl-facts {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 26px;
+
+  dd {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.cars {
+  .fl-label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    select {
+      width: auto;
+      min-height: 40px;
+      margin: 0;
+      padding-block: 6px;
+    }
+  }
+
+  .fl-table {
+    margin: 6px 0 10px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+}
+
+.scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.car {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+
+  fl-car-photo {
+    flex: none;
+    width: 76px;
+    border-radius: 9px;
+  }
+
+  a {
+    padding: 0;
+  }
+}
+
+.busy {
+  min-width: 118px;
+  font-variant-numeric: tabular-nums;
+
+  .fl-gauge {
+    margin-bottom: 5px;
+  }
+}
+
+@media (max-width: 1240px) {
+  .result,
+  .use {
+    grid-column: span 6;
+  }
+
+  .todo,
+  .year,
+  .cars,
+  .state,
+  .kinds {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .result,
+  .use {
+    grid-column: 1 / -1;
+  }
+}

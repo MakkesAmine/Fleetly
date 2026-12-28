@@ -1,0 +1,137 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  background: var(--fl-limewash);
+}
+
+body {
+  margin: 0;
+  font: 400 16px/1.5 var(--fl-text);
+  color: var(--fl-petrol);
+}
+
+// From one page to the next: the old one fades, the new one rises a little. The menus do not move.
+::view-transition-old(root) {
+  animation: 0.14s ease-in both fl-leave;
+}
+
+::view-transition-new(root) {
+  animation: 0.28s var(--fl-soft) both fl-arrive;
+}
+
+@keyframes fl-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fl-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fl-display);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+// Text fields draw their own focus state on their outline
+:focus-visible:not(.mat-mdc-input-element),
+// The real checkbox is transparent: the ring goes around the whole control
+.mat-mdc-checkbox:has(input:focus-visible) {
+  outline: 3px solid var(--fl-focus);
+  outline-offset: 2px;
+}
+
+.fl-dark {
+  --fl-focus: var(--fl-azure);
+}
+
+.fl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--fl-line);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: var(--fl-petrol);
+    border: 4px solid var(--fl-white);
+    box-shadow: 0 0 0 1.5px var(--fl-petrol);
+  }
+
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--fl-line);
+  }
+
+  &::-moz-range-thumb {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--fl-petrol);
+    border: 4px solid var(--fl-white);
+    box-shadow: 0 0 0 1.5px var(--fl-petrol);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

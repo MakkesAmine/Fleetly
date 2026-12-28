@@ -1,0 +1,401 @@
+@if (detail(); as d) {
+  @let v = d.vehicle;
+  <header class="fl-sheet">
+    <div class="photo">
+      <fl-car-photo
+        [photo]="v.photoKey"
+        [body]="v.body"
+        [paint]="v.paint"
+        [alt]="v.name"
+        sizes="(max-width: 1000px) 94vw, 44vw"
+        eager
+        big
+      />
+      <span class="fl-glass fl-state" [attr.data-state]="v.state">{{ labels.state(v.state) }}</span>
+    </div>
+    <div class="card">
+      <div class="fl-row">
+        <h1>{{ v.name }}</h1>
+        <fl-plate [plate]="v.plate" />
+      </div>
+      <p class="fl-quiet">
+        {{ v.className }}{{ v.modelYear ? ', ' + t('modèle', 'model') + ' ' + v.modelYear : '' }}
+      </p>
+      <ul class="facts">
+        <li>
+          <fl-icon name="meter" /><b class="fl-num">{{ format.km(v.odometerKm) }}</b>
+        </li>
+        <li><fl-icon name="fuel" />{{ labels.fuel(v.fuel) }}, {{ format.fuel(v.fuelEighths) }}</li>
+        <li>
+          <fl-icon name="gearbox" />{{ t('boîte', 'gearbox') }} {{ labels.gearbox(v.gearbox) }}
+        </li>
+        <li><fl-icon name="person" />{{ v.seats }} {{ t('places', 'seats') }}</li>
+        <li><fl-icon name="paper" />{{ v.fiscalPower }} {{ t('CV fiscaux', 'fiscal HP') }}</li>
+        <li><i class="paint" [style.background]="v.paint"></i>{{ labels.body(v.body) }}</li>
+      </ul>
+      @if (v.state !== 'Gone') {
+        <div class="fl-row actions">
+          <button matButton="filled" (click)="block('Maintenance')">
+            <fl-icon name="wrench" />{{ t("Envoyer à l'atelier", 'Send to the workshop') }}
+          </button>
+          <button matButton="outlined" (click)="maintain()">
+            {{ t('Entretien fait', 'Maintenance done') }}
+          </button>
+          <button
+            type="button"
+            class="more"
+            [matMenuTriggerFor]="others"
+            [attr.aria-label]="t('Autres actions', 'Other actions')"
+          >
+            <fl-icon name="more" />
+          </button>
+          <mat-menu #others="matMenu" class="fl-menu">
+            <button mat-menu-item (click)="block('Damage')">
+              <span class="leave"
+                ><fl-icon name="bell" />{{ t('Déclarer une panne', 'Report a breakdown') }}</span
+              >
+            </button>
+            @if (office.admin()) {
+              <button mat-menu-item (click)="change()">
+                <fl-icon name="pen" />{{ t('Modifier la fiche', 'Edit the record') }}
+              </button>
+              <button mat-menu-item (click)="correct()">
+                <fl-icon name="meter" />{{ t('Corriger le compteur', 'Correct the odometer') }}
+              </button>
+              <button mat-menu-item (click)="leave('Sold')">
+                <fl-icon name="money" />{{ t('Vendue', 'Sold') }}
+              </button>
+              <button mat-menu-item (click)="leave('Retired')">
+                <fl-icon name="leave" />{{ t('Retirer du parc', 'Remove from the fleet') }}
+              </button>
+            }
+          </mat-menu>
+        </div>
+      }
+    </div>
+  </header>
+
+  <nav class="fl-tabs" [attr.aria-label]="t('Fiche de la voiture', 'Record of the car')">
+    @for (item of tabs(); track item.key) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ tab: item.key }"
+        [class.here]="item.key === shown()"
+        [attr.aria-current]="item.key === shown() ? 'page' : null"
+        >{{ item.name }}
+        @if (item.count) {
+          <b class="fl-count" [class.alert]="item.alert">{{ item.count }}</b>
+        }
+      </a>
+    }
+  </nav>
+
+  @switch (shown()) {
+    @case ('care') {
+      <div class="sides">
+        <section class="fl-sheet">
+          <div class="fl-row fl-spread">
+            <h2>{{ t('Plan d’entretien', 'Maintenance plan') }}</h2>
+            <button matButton="outlined" (click)="maintain()">
+              {{ t('Noter un entretien', 'Record maintenance') }}
+            </button>
+          </div>
+          <ul class="plan">
+            @for (row of plan(); track row.task) {
+              <li>
+                <strong>{{ labels.task(row.task) }}</strong>
+                <fl-due [due]="row.due" />
+                <span class="fl-gauge" [attr.data-level]="row.due.level"
+                  ><i [style.width.%]="row.used"></i
+                ></span>
+                <span class="fl-quiet"
+                  >{{ t('Fait le', 'Done on') }} {{ format.shortDay(row.lastDoneOn) }},
+                  {{ t('à', 'at') }} {{ format.km(row.lastKm) }}</span
+                >
+                <button type="button" class="fl-link" (click)="interval(row)">
+                  {{ t('Tous les', 'Every') }}
+                  {{ row.everyKm ? format.km(row.everyKm) : ''
+                  }}{{ row.everyKm && row.everyMonths ? t(' ou ', ' or ') : ''
+                  }}{{ row.everyMonths ? row.everyMonths + ' ' + t('mois', 'months') : '' }}
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="fl-quiet">
+            {{
+              t(
+                'Intervalles de départ, à adapter au carnet du constructeur : touchez un intervalle pour le changer.',
+                'Starting intervals, to adapt to the booklet of the maker: touch an interval to change it.'
+              )
+            }}
+          </p>
+        </section>
+        <section class="fl-sheet">
+          <h2>{{ t('Carnet d’entretien', 'Maintenance log') }}</h2>
+          <ol class="log">
+            @for (log of d.logs; track $index) {
+              <li>
+                <time>{{ format.shortDay(log.doneOn) }}</time>
+                <strong>{{ task(log.task) }}</strong>
+                <span class="fl-num">{{ format.km(log.odometerKm) }}</span>
+                @if (log.costMillimes) {
+                  <b class="fl-num">{{ format.money(log.costMillimes) }}</b>
+                }
+                @if (log.garage || log.note) {
+                  <span class="fl-quiet">{{ log.garage }} {{ log.note }}</span>
+                }
+              </li>
+            } @empty {
+              <li class="fl-quiet">
+                {{
+                  t(
+                    'Rien encore. Notez le premier entretien, le plan repartira de là.',
+                    'Nothing yet. Record the first maintenance, the plan will start from there.'
+                  )
+                }}
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+    }
+    @case ('body') {
+      <div class="sides">
+        <section class="fl-sheet">
+          <h2>{{ t('Dégâts', 'Damage') }}</h2>
+          <ul class="cases">
+            @for (damage of d.damages; track damage.id) {
+              <li>
+                <span class="fl-row fl-spread">
+                  <span class="fl-state" [attr.data-state]="damage.status">{{
+                    labels.damageCase(damage.status)
+                  }}</span>
+                  <span class="fl-quiet fl-num">{{ format.shortDay(damage.openedAt) }}</span>
+                </span>
+                <p>{{ damage.description }}</p>
+                <dl>
+                  <div>
+                    <dt>{{ t('Devis', 'Estimate') }}</dt>
+                    <dd>
+                      {{
+                        damage.estimateMillimes
+                          ? format.money(damage.estimateMillimes)
+                          : t('à faire', 'to do')
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('Gardé sur la caution', 'Kept from the deposit') }}</dt>
+                    <dd>{{ format.money(damage.chargedMillimes) }}</dd>
+                  </div>
+                  @if (damage.repairMillimes !== null) {
+                    <div>
+                      <dt>{{ t('Réparation', 'Repair') }}</dt>
+                      <dd>{{ format.money(damage.repairMillimes) }}</dd>
+                    </div>
+                  }
+                </dl>
+                @if (damage.status !== 'Closed') {
+                  <span class="fl-row">
+                    @if (damage.status === 'Open') {
+                      <button matButton="outlined" (click)="block('Damage', damage)">
+                        {{ t('Faire réparer', 'Have it repaired') }}
+                      </button>
+                    }
+                    <button matButton (click)="openDamage(damage)">
+                      {{ t('Ouvrir le dossier', 'Open the case') }}
+                    </button>
+                  </span>
+                }
+              </li>
+            } @empty {
+              <li class="fl-quiet">
+                {{
+                  t(
+                    'Aucun dégât. Un nouveau dossier s’ouvre au retour d’une location.',
+                    'No damage. A new case opens at the return of a rental.'
+                  )
+                }}
+              </li>
+            }
+          </ul>
+        </section>
+        <section class="fl-sheet">
+          <h2>{{ t('Marques sur la carrosserie', 'Marks on the body') }}</h2>
+          <fl-car-plan [paint]="v.paint" [known]="d.marks" readonly />
+          <ul class="fl-lanes tight">
+            @for (mark of d.marks; track mark.id) {
+              <li class="fl-row fl-spread">
+                <span
+                  >{{ labels.damage(mark.kind) }}, {{ labels.zone(mark.zone).toLowerCase() }}</span
+                >
+                @if (mark.photoFileId) {
+                  <a
+                    class="fl-link"
+                    [href]="office.api('files/' + mark.photoFileId)"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ t('Photo du', 'Photo of') }} {{ format.shortDay(mark.notedAt) }}</a
+                  >
+                } @else {
+                  <span class="fl-quiet">{{ format.shortDay(mark.notedAt) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    }
+    @case ('papers') {
+      <ul class="papers">
+        @for (row of papers(); track row.kind) {
+          <li class="fl-sheet">
+            <h2>{{ labels.paper(row.kind) }}</h2>
+            @if (row.paper; as paper) {
+              <span class="fl-state" [attr.data-state]="row.level">{{
+                row.days < 0
+                  ? t('Expirée depuis', 'Expired for') +
+                    ' ' +
+                    i18n.count(-row.days, ['jour', 'jours'], ['day', 'days'])
+                  : t('Encore', 'Another') +
+                    ' ' +
+                    i18n.count(row.days, ['jour', 'jours'], ['day', 'days'])
+              }}</span>
+              <span class="fl-gauge" [attr.data-level]="row.level"
+                ><i [style.width.%]="row.used"></i
+              ></span>
+              <dl class="fl-facts">
+                <dt>{{ t('Numéro', 'Number') }}</dt>
+                <dd>{{ paper.reference }}</dd>
+                <dt>{{ t('Délivrée le', 'Issued on') }}</dt>
+                <dd>{{ format.shortDay(paper.issuedOn) }}</dd>
+                <dt>{{ t('Valable jusqu’au', 'Valid until') }}</dt>
+                <dd>{{ format.shortDay(paper.expiresOn) }}</dd>
+              </dl>
+            } @else {
+              <span class="fl-state" data-state="Alert">{{ t('Manque', 'Missing') }}</span>
+              <p>
+                {{
+                  t(
+                    'Sans ce papier, la voiture ne peut pas être louée.',
+                    'Without this paper, the car cannot be rented.'
+                  )
+                }}
+              </p>
+            }
+            <button matButton="outlined" (click)="renew(row.kind)">
+              {{ t('Renouveler', 'Renew') }}
+              <span class="fl-visually-hidden">{{ labels.paper(row.kind) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <dl class="fl-sheet life">
+        <div>
+          <dt>{{ t('Mise en circulation', 'First registered') }}</dt>
+          <dd>{{ format.shortDay(v.firstRegisteredOn) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Visite technique au plus tard', 'Technical inspection by') }}</dt>
+          <dd>{{ format.shortDay(d.nextInspectionBy) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Dernier jour de location autorisé', 'Last authorized rental day') }}</dt>
+          <dd>{{ format.shortDay(v.operationEndsOn) }}</dd>
+        </div>
+      </dl>
+    }
+    @case ('rentals') {
+      <section class="fl-sheet">
+        <h2>{{ t('Prochaines locations', 'Next rentals') }}</h2>
+        <ng-container
+          [ngTemplateOutlet]="rentals"
+          [ngTemplateOutletContext]="{ $implicit: d.upcoming }"
+        />
+      </section>
+    }
+    @default {
+      <div class="sides">
+        <section class="fl-sheet">
+          <h2>{{ t('À savoir', 'Good to know') }}</h2>
+          <ul class="fl-lanes tight">
+            @for (item of notes(); track $index) {
+              <li class="fl-row fl-spread">
+                <span class="fl-state" [attr.data-state]="item.level">{{ item.words }}</span>
+                <a class="fl-link" [routerLink]="[]" [queryParams]="{ tab: item.tab }">{{
+                  t('Voir', 'See')
+                }}</a>
+              </li>
+            } @empty {
+              <li>
+                <span class="fl-state">{{
+                  t(
+                    'Entretien, papiers et carrosserie : tout est en ordre.',
+                    'Maintenance, papers and body: all in order.'
+                  )
+                }}</span>
+              </li>
+            }
+          </ul>
+          <h2 class="second">{{ t('Prochaines locations', 'Next rentals') }}</h2>
+          <ng-container
+            [ngTemplateOutlet]="rentals"
+            [ngTemplateOutletContext]="{ $implicit: d.upcoming.slice(0, 3) }"
+          />
+        </section>
+        @if (d.money; as earned) {
+          <section class="fl-sheet">
+            <h2>{{ t('Ce qu’elle rapporte', 'What it brings in') }}</h2>
+            <p class="left fl-num">
+              {{ format.dinars(earned.revenueMillimes - earned.costMillimes) }}
+            </p>
+            <p class="fl-quiet">
+              {{
+                t('restent après ses dépenses, sur', 'left after its costs, over') +
+                  ' ' +
+                  i18n.count(earned.rentals, ['location', 'locations'], ['rental', 'rentals'])
+              }}
+            </p>
+            <fl-bars [rows]="money()" />
+          </section>
+        }
+      </div>
+    }
+  }
+
+  <ng-template #rentals let-list>
+    <ul class="next">
+      @for (r of list; track r.id) {
+        <li>
+          <span class="day" aria-hidden="true"
+            ><b>{{ format.dayNumber(r.startsAt) }}</b
+            >{{ format.shortMonth(r.startsAt) }}</span
+          >
+          <span>
+            <a class="fl-link" [routerLink]="office.page('reservations', r.id)">{{
+              r.customerName
+            }}</a>
+            <span class="fl-quiet"
+              >{{ format.moment(r.startsAt) }} {{ t('au', 'to') }}
+              {{ format.moment(r.endsAt) }}</span
+            >
+          </span>
+          <b class="fl-num">{{ format.dinars(r.totalMillimes) }}</b>
+        </li>
+      } @empty {
+        <li class="fl-quiet">
+          {{ t('Aucune pour le moment.', 'None for now.') }}
+        </li>
+      }
+    </ul>
+  </ng-template>
+} @else if (resource.error()) {
+  <h1>{{ t('Voiture introuvable', 'Car not found') }}</h1>
+  <p>
+    <a class="fl-link" [routerLink]="office.page('fleet')">{{
+      t('Voir le parc', 'See the fleet')
+    }}</a>
+  </p>
+} @else {
+  <div class="fl-loading"></div>
+}

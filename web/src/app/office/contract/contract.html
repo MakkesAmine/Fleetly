@@ -1,0 +1,274 @@
+@if (draft(); as d) {
+  @let r = d.reservation;
+  @let s = sheet()!;
+  <div class="fl-page-head">
+    <div>
+      <h1>
+        {{
+          signed()
+            ? t('Contrat', 'Contract') + ' ' + (d.contract?.number ?? '')
+            : t('Préparer le contrat', 'Prepare the contract')
+        }}
+      </h1>
+      <p>{{ r.customerName }}, {{ r.vehicleName }}, {{ format.moment(r.startsAt) }}</p>
+    </div>
+    <a class="fl-link" [routerLink]="office.page('reservations', r.id)">{{
+      t('Revenir à la réservation', 'Back to the reservation')
+    }}</a>
+  </div>
+
+  <div class="bar fl-glass">
+    @if (!signed()) {
+      <button matButton="filled" [disabled]="busy() || !!missing() || !unsaved()" (click)="save()">
+        {{ unsaved() ? t('Enregistrer', 'Save') : t('Enregistré', 'Saved') }}
+      </button>
+    }
+    <button matButton="outlined" [disabled]="busy() || !!missing()" (click)="print()">
+      <fl-icon name="print" />{{ t('Imprimer', 'Print') }}
+    </button>
+    <button matButton="outlined" [disabled]="busy() || !!missing()" (click)="send()">
+      <fl-icon name="mail" />{{ t('Envoyer au client', 'Send to the customer') }}
+    </button>
+    <a matButton [href]="file()" target="_blank" rel="noopener">{{
+      t('Ouvrir le PDF', 'Open the PDF')
+    }}</a>
+    <p aria-live="polite">
+      @if (missing()) {
+        {{ missing() }}
+      } @else if (d.contract?.link; as link) {
+        {{
+          link.openedAt
+            ? t('Lu par le client le', 'Read by the customer on') +
+              ' ' +
+              format.moment(link.openedAt)
+            : t('Envoyé, pas encore ouvert', 'Sent, not opened yet')
+        }}
+      }
+    </p>
+  </div>
+  @if (refusal()) {
+    <p class="fl-error" role="alert">{{ refusal() }}</p>
+  }
+
+  <div class="sides" [class.alone]="signed()">
+    @if (!signed()) {
+      <div class="fl-stack">
+        <section class="fl-sheet">
+          <h2>{{ t('Locataire', 'Customer') }}</h2>
+          <div class="fl-form">
+            <label class="fl-label"
+              >{{ t('Téléphone', 'Phone')
+              }}<input
+                #phone
+                class="fl-input"
+                type="tel"
+                maxlength="40"
+                [value]="s.phone"
+                (input)="put({ phone: phone.value })"
+            /></label>
+            <label class="fl-label"
+              >{{ t('Ville', 'City')
+              }}<input
+                #city
+                class="fl-input"
+                type="text"
+                maxlength="80"
+                [value]="s.city"
+                (input)="put({ city: city.value })"
+            /></label>
+            <label class="fl-label wide"
+              >{{ t('Adresse', 'Address')
+              }}<input
+                #address
+                class="fl-input"
+                type="text"
+                maxlength="200"
+                [value]="s.address"
+                (input)="put({ address: address.value })"
+            /></label>
+            <label class="fl-label wide"
+              >{{ t('Adresse pendant le séjour (facultatif)', 'Address during the stay (optional)')
+              }}<input
+                #local
+                class="fl-input"
+                type="text"
+                maxlength="200"
+                [placeholder]="t('Hôtel, maison louée…', 'Hotel, rented house…')"
+                [value]="s.form.localAddress"
+                (input)="fill({ localAddress: local.value })"
+            /></label>
+          </div>
+        </section>
+
+        <section class="fl-sheet">
+          <h2>{{ t('Conducteurs', 'Drivers') }}</h2>
+          @for (driver of d.drivers; track driver.id) {
+            <fieldset>
+              <legend>
+                <strong>{{ driver.fullName }}</strong>
+                <span class="fl-quiet"
+                  >{{ t('permis', 'licence') }} {{ driver.licenseNumber }}, {{ t('né le', 'born') }}
+                  {{ format.shortDay(driver.birthDate) }}</span
+                >
+              </legend>
+              <div class="fl-form">
+                <label class="fl-label"
+                  >{{ t('Pièce d’identité', 'Identity document') }}
+                  <select
+                    #kind
+                    class="fl-input"
+                    (change)="identify(driver.id, { kind: $any(kind.value) })"
+                  >
+                    @for (key of keys.identities; track key) {
+                      <option [value]="key" [selected]="key === s.drivers[driver.id].kind">
+                        {{ labels.identity(key) }}
+                      </option>
+                    }
+                  </select></label
+                >
+                <label class="fl-label"
+                  >{{ t('Numéro de la pièce', 'Document number')
+                  }}<input
+                    #number
+                    class="fl-input"
+                    type="text"
+                    maxlength="20"
+                    autocomplete="off"
+                    [value]="s.drivers[driver.id].number"
+                    (input)="identify(driver.id, { number: number.value })"
+                /></label>
+              </div>
+            </fieldset>
+          }
+        </section>
+
+        <section class="fl-sheet">
+          <h2>{{ t('Lieux et caution', 'Places and deposit') }}</h2>
+          <div class="fl-form">
+            <label class="fl-label"
+              >{{ t('Lieu de départ', 'Pick-up place')
+              }}<input
+                #out
+                class="fl-input"
+                type="text"
+                maxlength="160"
+                [value]="s.form.pickupPlace"
+                (input)="fill({ pickupPlace: out.value })"
+            /></label>
+            <label class="fl-label"
+              >{{ t('Lieu de retour', 'Return place')
+              }}<input
+                #back
+                class="fl-input"
+                type="text"
+                maxlength="160"
+                [value]="s.form.returnPlace"
+                (input)="fill({ returnPlace: back.value })"
+            /></label>
+          </div>
+          @if (d.depositMillimes) {
+            <p class="fl-label">
+              {{ t('Caution de', 'Deposit of') }} {{ format.dinars(d.depositMillimes) }},
+              {{ t('donnée par', 'given by') }}
+            </p>
+            <div
+              class="fl-row"
+              role="group"
+              [attr.aria-label]="t('Moyen de la caution', 'Means of the deposit')"
+            >
+              @for (key of keys.depositMethods; track key) {
+                <button
+                  type="button"
+                  class="fl-chip"
+                  [attr.aria-pressed]="s.form.depositMethod === key"
+                  (click)="fill({ depositMethod: key })"
+                >
+                  {{ labels.depositMethod(key) }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="fl-sheet">
+          <h2>{{ t('Remis avec la voiture', 'Handed over with the car') }}</h2>
+          <div
+            class="fl-row chips"
+            role="group"
+            [attr.aria-label]="t('Équipement remis', 'Equipment handed over')"
+          >
+            @for (key of keys.equipment; track key) {
+              <button
+                type="button"
+                class="fl-chip"
+                [attr.aria-pressed]="s.form.equipment.includes(key)"
+                (click)="tick(key)"
+              >
+                {{ labels.equipment(key) }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="fl-sheet">
+          <h2>{{ t('Conditions particulières', 'Special terms') }}</h2>
+          <label class="fl-label"
+            >{{
+              t(
+                'Seulement ce qui s’ajoute aux conditions générales (facultatif)',
+                'Only what adds to the general terms (optional)'
+              )
+            }}<textarea
+              #terms
+              class="fl-input"
+              maxlength="1000"
+              [placeholder]="
+                t('Livraison à l’aéroport, vol TU 723…', 'Delivery at the airport, flight TU 723…')
+              "
+              [value]="s.form.specialTerms"
+              (input)="fill({ specialTerms: terms.value })"
+            ></textarea>
+          </label>
+        </section>
+      </div>
+    }
+    @if (signed()) {
+      <section class="fl-sheet fl-stack">
+        <h2>{{ t('Signé, il ne change plus', 'Signed, it no longer changes') }}</h2>
+        <p>
+          {{
+            t(
+              "Voici le contrat tel que le client l'a signé, puis ce qui s'y est ajouté : prolongation, autre voiture, états de la voiture et factures.",
+              'Here is the contract as the customer signed it, then what was added to it: extension, other car, conditions of the car and invoices.'
+            )
+          }}
+        </p>
+        <fl-documents [documents]="d.documents" [base]="office.api('files/')" />
+      </section>
+    } @else {
+      <fl-contract-paper
+        [detail]="d"
+        [odometerKm]="d.vehicleOdometerKm"
+        [fuelEighths]="d.vehicleFuelEighths"
+        [marks]="[]"
+        [depositTaken]="d.deposit?.status === 'Held'"
+        [receivedMillimes]="d.account.receivedMillimes"
+      />
+    }
+  </div>
+} @else if (resource.error() || detail()) {
+  <h1>{{ t('Pas encore de contrat', 'No contract yet') }}</h1>
+  <p>
+    {{
+      t(
+        'Le contrat se prépare une fois la réservation payée.',
+        'The contract is prepared once the reservation is paid.'
+      )
+    }}
+    <a class="fl-link" [routerLink]="office.page('reservations', id())">{{
+      t('Revenir à la réservation', 'Back to the reservation')
+    }}</a>
+  </p>
+} @else {
+  <div class="fl-loading"></div>
+}

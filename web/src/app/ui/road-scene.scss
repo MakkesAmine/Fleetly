@@ -1,0 +1,398 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 58%, var(--sky-3));
+  // From -1 to 1: where the pointer looks
+  --look: 0;
+}
+
+:host(.away) * {
+  animation-play-state: paused !important;
+}
+
+.back,
+.back > * {
+  position: absolute;
+}
+
+.back {
+  inset: 0;
+}
+
+.stars {
+  inset: 0 0 40%;
+  width: 100%;
+  height: 60%;
+  opacity: var(--night);
+}
+
+.sun,
+.moon {
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.sun {
+  width: 74px;
+  height: 74px;
+  background: #fff3c9;
+  box-shadow: 0 0 70px 26px rgb(255 243 201 / 0.55);
+}
+
+.moon {
+  width: 46px;
+  height: 46px;
+  background: #eaf4f7;
+  box-shadow: 0 0 40px 8px rgb(234 244 247 / 0.25);
+}
+
+.gone {
+  opacity: 0;
+}
+
+.hills {
+  right: -20px;
+  bottom: 160px;
+  left: -20px;
+  width: calc(100% + 40px);
+  height: 200px;
+  overflow: visible;
+  filter: brightness(calc(1 - var(--night) * 0.52));
+}
+
+.hills,
+.strip,
+.gulls {
+  transition: translate 0.9s var(--fl-soft);
+}
+
+.hills {
+  translate: calc(var(--look) * -5px);
+}
+
+.sea {
+  right: 0;
+  bottom: 92px;
+  left: 0;
+  height: 98px;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sky-3) 38%, #4aa5cc), #2c7fa6 78%);
+
+  > * {
+    position: absolute;
+  }
+}
+
+// The light of the sun, or of the moon, on the water
+.glitter {
+  inset: 0 auto 0 var(--light);
+  width: 300px;
+  translate: -50%;
+  background: repeating-linear-gradient(
+    180deg,
+    rgb(255 246 214 / 0.9) 0 1.5px,
+    transparent 1.5px 7px
+  );
+  mask: radial-gradient(50% 100% at 50% 0, #000, transparent);
+  opacity: 0.75;
+  animation: glint 3.4s ease-in-out infinite alternate;
+}
+
+.swell {
+  inset: 16px -120px auto 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.5) 0 34px,
+    transparent 34px 120px
+  );
+  mask: linear-gradient(180deg, #000 0 1.5px, transparent 1.5px);
+  animation: dash 9s linear infinite;
+
+  &.near {
+    top: 40px;
+    opacity: 0.8;
+    animation-duration: 5.5s;
+    animation-direction: reverse;
+  }
+}
+
+.boat {
+  bottom: 52px;
+  left: 0;
+  width: 42px;
+  animation:
+    sail 95s linear infinite,
+    bob 3.6s ease-in-out infinite alternate;
+}
+
+.strip.clouds {
+  top: 14px;
+  height: 190px;
+  opacity: calc(0.82 - var(--night) * 0.72);
+  translate: calc(var(--look) * -9px);
+  animation-duration: 190s;
+}
+
+.gulls {
+  top: 24%;
+  left: 0;
+  width: 150px;
+  height: 60px;
+  opacity: calc(1 - var(--night));
+  animation: fly 46s linear infinite;
+
+  svg {
+    position: absolute;
+    width: 26px;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: #17414d;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: flap 0.62s ease-in-out infinite alternate;
+  }
+
+  svg:nth-child(2) {
+    top: 26px;
+    left: 46px;
+    width: 19px;
+
+    path {
+      animation-duration: 0.52s;
+    }
+  }
+
+  svg:nth-child(3) {
+    top: 6px;
+    left: 88px;
+    width: 15px;
+
+    path {
+      animation-duration: 0.7s;
+    }
+  }
+}
+
+.strip {
+  left: 0;
+  display: flex;
+  width: max-content;
+  animation: pass 60s linear infinite;
+
+  svg {
+    display: block;
+    flex: none;
+    height: 100%;
+  }
+}
+
+.village {
+  bottom: 64px;
+  height: 190px;
+  translate: calc(var(--look) * -14px);
+}
+
+.palm {
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+.window {
+  fill: color-mix(in srgb, #2b86be, #ffe08a calc(var(--night) * 100%));
+}
+
+.roadside {
+  bottom: 54px;
+  height: 230px;
+  translate: calc(var(--look) * -30px);
+  animation-duration: 20s;
+}
+
+.lamp {
+  fill: color-mix(in srgb, #c6d3d8, #ffe9a8 calc(var(--night) * 100%));
+}
+
+.dusk {
+  inset: 0;
+  background: linear-gradient(180deg, transparent 34%, rgb(6 34 43 / 0.72));
+  opacity: var(--night);
+}
+
+.road {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 64px;
+  overflow: hidden;
+  background: var(--fl-asphalt);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 7px;
+    background: #dce7ea;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 35px;
+    left: 0;
+    width: calc(100% + 120px);
+    height: 5px;
+    background: repeating-linear-gradient(90deg, #fff 0 62px, transparent 62px 120px);
+    animation: dash 0.55s linear infinite;
+  }
+}
+
+// Someone comes the other way, on the far lane
+.oncoming {
+  bottom: 40px;
+  left: 0;
+  width: clamp(110px, 13vw, 180px);
+  animation: cross 17s 3s linear infinite both;
+
+  fl-car {
+    scale: -1 1;
+  }
+}
+
+.springs {
+  animation: springs 0.9s ease-in-out infinite alternate;
+}
+
+.driver {
+  position: absolute;
+  z-index: 1;
+  bottom: 24px;
+  width: clamp(180px, 23vw, 320px);
+  translate: -50% 0;
+  transition: left 0.9s var(--fl-soft);
+}
+
+.beam {
+  position: absolute;
+  bottom: 18%;
+  left: 92%;
+  width: 92%;
+  height: 44%;
+  background: linear-gradient(90deg, rgb(255 240 190 / 0.85), rgb(255 240 190 / 0));
+  clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 60%);
+  opacity: var(--night);
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes dash {
+  to {
+    transform: translateX(-120px);
+  }
+}
+
+@keyframes glint {
+  to {
+    opacity: 0.4;
+    transform: scaleX(0.86);
+  }
+}
+
+@keyframes sail {
+  from {
+    transform: translateX(-60px);
+  }
+
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes bob {
+  from {
+    rotate: -2.5deg;
+  }
+
+  to {
+    rotate: 2.5deg;
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-160px, 46px);
+  }
+
+  to {
+    transform: translate(108vw, -52px);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.2deg);
+  }
+
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes cross {
+  0% {
+    transform: translateX(105vw);
+  }
+
+  32%,
+  100% {
+    transform: translateX(-220px);
+  }
+}
+
+@keyframes springs {
+  from {
+    transform: translateY(0.6px);
+  }
+
+  to {
+    transform: translateY(-1.2px);
+  }
+}
+
+@media (max-width: 620px) {
+  .driver {
+    left: 50% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip,
+  .palm,
+  .springs,
+  .swell,
+  .glitter,
+  .road::after {
+    animation: none;
+  }
+
+  .gulls,
+  .boat,
+  .oncoming {
+    display: none;
+  }
+}

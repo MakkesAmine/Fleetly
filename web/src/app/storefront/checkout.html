@@ -1,0 +1,204 @@
+<fl-agency-header />
+<main>
+  <h1>{{ t('Réserver', 'Book') }} {{ offer()?.name }}</h1>
+  @if (gone()) {
+    <div class="fl-stack">
+      <p class="fl-notice">
+        {{
+          t(
+            "Cette voiture n'est pas libre à ces dates. Rien n'a été réservé.",
+            'This car is not free for these dates. Nothing was booked.'
+          )
+        }}
+      </p>
+      <p>
+        <a
+          matButton="filled"
+          [routerLink]="['/a', agency.slug()]"
+          [queryParams]="{ from: from(), to: to() }"
+          >{{ t('Voir les voitures libres', 'See the free cars') }}</a
+        >
+      </p>
+    </div>
+  } @else if (offer(); as offer) {
+    <div class="sides">
+      <section>
+        @if (!session.account()) {
+          <h2>
+            {{
+              newcomer()
+                ? t('Créez votre compte', 'Create your account')
+                : t('Connectez-vous', 'Sign in')
+            }}
+          </h2>
+          <p class="fl-quiet">
+            {{
+              t(
+                'Vous y retrouverez votre contrat et vos factures. Vos dates restent choisies.',
+                'You will find your contract and invoices there. Your dates stay chosen.'
+              )
+            }}
+          </p>
+          @if (newcomer()) {
+            <fl-register-form />
+          } @else {
+            <fl-sign-in-form />
+          }
+          <button type="button" class="fl-link" (click)="newcomer.set(!newcomer())">
+            {{
+              newcomer()
+                ? t("J'ai déjà un compte", 'I already have an account')
+                : t('Créer un compte', 'Create an account')
+            }}
+          </button>
+        } @else if (!session.account()!.emailConfirmed) {
+          <h2>{{ t('Confirmez votre adresse', 'Confirm your address') }}</h2>
+          <fl-code-form />
+          <p class="fl-quiet">
+            {{
+              t(
+                'L’agence vous écrira à cette adresse : confirmation, contrat, rappels.',
+                'The agency will write to this address: confirmation, contract, reminders.'
+              )
+            }}
+          </p>
+        } @else {
+          <h2>{{ t('Le conducteur', 'The driver') }}</h2>
+          <form [formRoot]="entry">
+            <fl-customer-fields
+              [of]="entry"
+              [agency]="agency.profile()?.name ?? ''"
+              [askEmail]="false"
+            />
+            <h2>{{ t('Le paiement', 'The payment') }}</h2>
+            <fieldset>
+              <legend>{{ t('Combien maintenant ?', 'How much now?') }}</legend>
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="plan"
+                  [checked]="plan() === 'Half'"
+                  (change)="plan.set('Half')"
+                />
+                <span
+                  ><b>{{ t('La moitié', 'Half') }}</b
+                  >{{ format.money(half()) }},
+                  {{ t('le reste au départ', 'the rest at pick-up') }}</span
+                >
+              </label>
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="plan"
+                  [checked]="plan() === 'Full'"
+                  (change)="plan.set('Full')"
+                />
+                <span
+                  ><b>{{ t('La totalité', 'All of it') }}</b
+                  >{{ format.money(offer.price.totalMillimes) }}</span
+                >
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>{{ t('Comment ?', 'How?') }}</legend>
+              @if (agency.profile()?.acceptsTransfer) {
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="way"
+                    [checked]="way() === 'Transfer'"
+                    (change)="way.set('Transfer')"
+                  />
+                  <span
+                    ><b>{{ t('Par virement', 'By bank transfer') }}</b
+                    >{{
+                      t(
+                        'Le RIB de l’agence s’affiche à l’étape suivante.',
+                        'The account of the agency appears at the next step.'
+                      )
+                    }}</span
+                  >
+                </label>
+              }
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="way"
+                  [checked]="way() === 'OnSite'"
+                  (change)="way.set('OnSite')"
+                />
+                <span
+                  ><b>{{ t('À l’agence', 'At the agency') }}</b
+                  >{{ agency.profile()?.address }}, {{ agency.profile()?.city }}</span
+                >
+              </label>
+            </fieldset>
+            <label class="fl-check">
+              <input #box type="checkbox" [checked]="agreed()" (change)="agreed.set(box.checked)" />
+              <span
+                >{{ t("J'accepte les", 'I accept the') }}
+                <a [routerLink]="['/a', agency.slug(), 'terms']" target="_blank">{{
+                  t('conditions de location', 'rental terms')
+                }}</a>.
+                {{
+                  t(
+                    'La voiture porte un suivi GPS pendant la location.',
+                    'The car is tracked by GPS during the rental.'
+                  )
+                }}</span
+              >
+            </label>
+            @if (failure()) {
+              <p class="fl-error" role="alert">{{ failure() }}</p>
+            }
+            <button matButton="filled" type="submit" [disabled]="!agreed() || booking()">
+              {{
+                booking()
+                  ? t('Réservation…', 'Booking…')
+                  : t('Demander cette voiture', 'Request this car')
+              }}
+            </button>
+            <p class="fl-quiet">
+              {{ t('La voiture est gardée pour vous', 'The car is kept for you for') }}
+              {{ agency.profile()?.holdHours }} h{{ t(', le temps de payer', ', the time to pay') }}
+              {{ format.money(advance()) }}.
+              {{
+                t('Aucune carte n’est demandée sur ce site.', 'No card is asked for on this site.')
+              }}
+            </p>
+          </form>
+        }
+      </section>
+      <aside class="fl-sheet">
+        <fl-car-photo
+          [photo]="offer.photoKey"
+          [body]="offer.body"
+          [paint]="offer.paint"
+          sizes="(max-width: 900px) 90vw, 38vw"
+          eager
+        />
+        <h2>{{ offer.name }}</h2>
+        <p class="fl-quiet">
+          {{ offer.seats }} {{ t('places, boîte', 'seats,') }} {{ labels.gearbox(offer.gearbox) }},
+          {{ labels.fuel(offer.fuel) }}
+        </p>
+        <dl class="fl-facts">
+          <dt>{{ t('Départ', 'Pick-up') }}</dt>
+          <dd>{{ format.moment(period()!.from) }}</dd>
+          <dt>{{ t('Retour', 'Return') }}</dt>
+          <dd>{{ format.moment(period()!.to) }}</dd>
+          <dt>{{ t('Caution', 'Deposit') }}</dt>
+          <dd>{{ format.dinars(offer.depositMillimes) }}, {{ t('au départ', 'at pick-up') }}</dd>
+        </dl>
+        <fl-price-table [quote]="offer.price" />
+        <p class="fl-quiet">
+          {{ t("Annulation gratuite jusqu'à", 'Free cancellation up to') }}
+          {{ agency.profile()?.freeCancellationHours }} h
+          {{ t('avant le départ.', 'before pick-up.') }}
+        </p>
+      </aside>
+    </div>
+  } @else {
+    <div class="fl-loading"></div>
+  }
+</main>

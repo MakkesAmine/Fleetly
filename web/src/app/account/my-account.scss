@@ -1,0 +1,217 @@
+:host {
+  display: block;
+  padding: 18px clamp(16px, 4vw, 56px) 72px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-right: auto;
+  color: inherit;
+  font: 800 26px/1 var(--fl-display);
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+
+  fl-logo {
+    width: 32px;
+  }
+}
+
+main {
+  display: grid;
+  gap: 18px;
+  max-width: 940px;
+  margin: 26px auto 0;
+}
+
+.me {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 30px;
+  align-items: center;
+}
+
+.face {
+  position: relative;
+
+  fl-avatar {
+    --size: clamp(112px, 15vw, 158px);
+
+    box-shadow:
+      0 0 0 5px var(--fl-white),
+      0 20px 34px -16px rgb(11 59 70 / 0.6);
+  }
+}
+
+.camera {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--fl-petrol);
+  box-shadow: 0 0 0 4px var(--fl-white);
+  color: var(--fl-white);
+  cursor: pointer;
+  transition: scale 0.2s var(--fl-glide);
+
+  &:hover {
+    scale: 1.08;
+  }
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--fl-petrol);
+    outline-offset: 6px;
+  }
+
+  &.busy {
+    opacity: 0.5;
+  }
+}
+
+h1 {
+  color: var(--fl-grey);
+  font: 600 16px/1.4 var(--fl-text);
+  letter-spacing: 0;
+}
+
+.name {
+  margin: 2px 0 8px;
+  font: 780 clamp(32px, 4.6vw, 54px) / 1 var(--fl-display);
+  letter-spacing: -0.02em;
+}
+
+// The agency is where the day happens: its name as large as on its own sign
+.agency {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px 40px;
+  align-items: end;
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 24px;
+  background:
+    radial-gradient(90% 130% at 100% 0, rgb(53 180 242 / 0.5), transparent),
+    radial-gradient(70% 120% at 0 100%, rgb(255 185 150 / 0.26), transparent), var(--fl-petrol);
+  box-shadow: 0 26px 44px -26px rgb(6 34 43 / 0.8);
+  color: #d6e8ee;
+
+  h2 {
+    color: var(--fl-white);
+    font-size: clamp(38px, 6vw, 70px);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  dl {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 44px;
+    margin: 0;
+    padding-top: 18px;
+    border-top: 3px dashed rgb(255 255 255 / 0.28);
+  }
+
+  dt {
+    font-size: 14.5px;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--fl-white);
+    font-size: 18px;
+    font-weight: 650;
+  }
+
+  a {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 14px 0 20px;
+    border-radius: 999px;
+    background: var(--fl-white);
+    color: var(--fl-petrol);
+    font-weight: 640;
+    text-decoration: none;
+
+    fl-icon {
+      transition: translate 0.25s var(--fl-soft);
+    }
+
+    &:hover fl-icon {
+      translate: 4px;
+    }
+  }
+}
+
+.fl-sheet > h2 {
+  margin-bottom: 4px;
+  font-size: 25px;
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 18px;
+
+  .fl-form,
+  fl-field {
+    width: 100%;
+  }
+}
+
+details + details {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--fl-line);
+}
+
+summary {
+  font-size: 17px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .agency {
+    grid-template-columns: minmax(0, 1fr);
+
+    dl {
+      grid-row: auto;
+    }
+
+    a {
+      justify-self: start;
+    }
+  }
+}
+
+.address {
+  grid-column: span 2;
+
+  @media (max-width: 640px) {
+    grid-column: auto;
+  }
+}

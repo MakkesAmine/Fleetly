@@ -1,0 +1,104 @@
+.bar {
+  position: sticky;
+  z-index: 6;
+  top: 78px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 9px;
+  border-radius: 32px;
+
+  p {
+    margin: 0 14px 0 auto;
+    font-weight: 570;
+  }
+}
+
+.fl-error {
+  margin-bottom: 14px;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+
+  &.alone {
+    grid-template-columns: minmax(0, 860px);
+  }
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+.fl-form {
+  gap: 14px 18px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  + fieldset {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 2px dashed var(--fl-line);
+  }
+}
+
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+
+  span {
+    display: block;
+    font-size: 15px;
+  }
+}
+
+p.fl-label {
+  margin: 18px 0 9px;
+}
+
+.chips {
+  gap: 8px;
+}
+
+// The paper stays in sight while the form scrolls
+fl-contract-paper {
+  position: sticky;
+  top: 158px;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+.alone fl-contract-paper {
+  position: static;
+  max-height: none;
+}
+
+@media (max-width: 1100px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bar {
+    border-radius: 24px;
+
+    p {
+      margin-left: 14px;
+    }
+  }
+
+  fl-contract-paper {
+    position: static;
+    max-height: none;
+  }
+}

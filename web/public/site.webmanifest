@@ -1,0 +1,10 @@
+{
+  "name": "Fleetly",
+  "short_name": "Fleetly",
+  "description": "Location de voitures en Tunisie",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B3B46",
+  "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,156 @@
+<div class="fl-page-head">
+  <div>
+    <h1>{{ t('Carte en direct', 'Live map') }}</h1>
+    <p>
+      {{
+        i18n.count(
+          rolling(),
+          ['voiture roule', 'voitures roulent'],
+          ['car is moving', 'cars are moving']
+        )
+      }}
+      {{ t('en ce moment, sur', 'right now, out of') }}
+      {{ vehicles().length }}.
+      @if (office.agency.profile()?.demo) {
+        {{ t('Positions simulées.', 'Simulated positions.') }}
+      } @else if (!vehicles().length) {
+        {{
+          t(
+            'Aucun boîtier GPS n’a encore envoyé de position.',
+            'No GPS tracker has sent a position yet.'
+          )
+        }}
+      }
+    </p>
+  </div>
+  <button matButton="outlined" (click)="showAll()">
+    {{ t('Voir toute la carte', 'See the whole map') }}
+  </button>
+</div>
+
+<div class="screen">
+  <div class="view">
+    <div #box class="map" [class.drawing]="drawing()"></div>
+    @if (broken()) {
+      <p class="fl-notice cut">
+        {{
+          t(
+            'Le fond de carte ne répond pas. La liste des voitures reste à jour.',
+            'The map background does not answer. The list of cars stays up to date.'
+          )
+        }}
+      </p>
+    }
+    @if (followed(); as car) {
+      <div class="card">
+        <strong>{{ car.name }}, {{ car.plate }}</strong>
+        @if (car.reservationId) {
+          <a class="fl-link" [routerLink]="office.page('reservations', car.reservationId)">{{
+            car.customerName
+          }}</a>
+          <span>{{ t('Retour', 'Return') }} {{ format.moment(car.returnAt!) }}</span>
+        }
+        <span>
+          @if (car.speedKmh) {
+            {{ car.speedKmh }} km/h
+          } @else if (car.stoppedSince) {
+            {{ t('Arrêtée depuis', 'Stopped since') }} {{ format.time(car.stoppedSince) }}
+          }
+        </span>
+        <label class="fl-label">
+          {{ t('Trajet des dernières', 'Route of the last') }}
+          <select class="fl-input" #span (change)="hours.set(+span.value)">
+            @for (choice of [1, 3, 12, 24, 48]; track choice) {
+              <option [value]="choice" [selected]="choice === hours()">{{ choice }} h</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+  </div>
+
+  <div class="side">
+    <ul>
+      @for (car of vehicles(); track car.id) {
+        <li>
+          <button
+            type="button"
+            class="line"
+            [attr.aria-pressed]="car.id === chosen()"
+            (click)="choose(car)"
+          >
+            <fl-car [body]="car.body" [paint]="car.paint" [rolling]="car.speedKmh > 0" />
+            <span
+              ><strong>{{ car.name }}</strong
+              ><small>{{ car.customerName ?? t('À l’agence', 'At the agency') }}</small></span
+            >
+            <b class="fl-num" [class.fast]="tooFast(car)">{{ car.speedKmh }}<small>km/h</small></b>
+          </button>
+        </li>
+      } @empty {
+        <li class="fl-empty">{{ t('Aucune voiture suivie.', 'No tracked car.') }}</li>
+      }
+    </ul>
+    <section>
+      <h2>{{ t('Zones autorisées', 'Allowed areas') }}</h2>
+      <p class="fl-quiet">
+        {{
+          t(
+            'Une alerte part quand une voiture louée en sort.',
+            'An alert is raised when a rented car leaves them.'
+          )
+        }}
+      </p>
+      @for (zone of data()?.zones; track zone.id) {
+        <p class="fl-row fl-spread">
+          {{ zone.name }}
+          <button type="button" class="fl-link" (click)="removeZone(zone)">
+            {{ t('Retirer', 'Remove') }}<span class="fl-visually-hidden"> {{ zone.name }}</span>
+          </button>
+        </p>
+      }
+      @if (drawing(); as corners) {
+        <p>
+          {{
+            t(
+              'Cliquez sur la carte pour poser les coins de la zone.',
+              'Click on the map to place the corners of the area.'
+            )
+          }}
+          ({{ corners.length }})
+        </p>
+        <label class="fl-label">
+          {{ t('Nom de la zone', 'Name of the area') }}
+          <input
+            #name
+            class="fl-input"
+            type="text"
+            maxlength="80"
+            (input)="zoneName.set(name.value)"
+          />
+        </label>
+        <div class="fl-row">
+          <button
+            matButton="filled"
+            [disabled]="corners.length < 3 || zoneName().trim().length < 2"
+            (click)="saveZone()"
+          >
+            {{ t('Enregistrer', 'Save') }}
+          </button>
+          <button
+            matButton
+            [disabled]="!corners.length"
+            (click)="drawing.set(corners.slice(0, -1))"
+          >
+            {{ t('Retirer le dernier coin', 'Remove the last corner') }}
+          </button>
+          <button matButton (click)="drawing.set(null)">{{ t('Annuler', 'Cancel') }}</button>
+        </div>
+      } @else {
+        <button matButton="outlined" (click)="drawing.set([])">
+          {{ t('Dessiner une zone', 'Draw an area') }}
+        </button>
+      }
+    </section>
+  </div>
+</div>

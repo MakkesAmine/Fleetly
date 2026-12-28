@@ -1,0 +1,275 @@
+@use '@angular/material' as mat;
+@use './palettes';
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: palettes.$primary-palette,
+        tertiary: palettes.$tertiary-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--fl-text),
+        brand-family: var(--fl-display),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    ),
+    $overrides: (
+      primary: var(--fl-petrol),
+      on-primary: var(--fl-white),
+      surface: var(--fl-white),
+      background: var(--fl-limewash),
+      on-surface: var(--fl-petrol),
+      on-surface-variant: var(--fl-grey),
+      outline: var(--fl-grey),
+      outline-variant: var(--fl-line),
+      error: var(--fl-stop)
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-height: 46px,
+      filled-label-text-size: 16px,
+      filled-disabled-container-color: #d5e1e5,
+      filled-disabled-label-text-color: #5c6e75,
+      outlined-container-height: 46px,
+      outlined-label-text-size: 16px,
+      outlined-outline-color: currentcolor,
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 10px,
+    )
+  );
+}
+
+// Messages at the bottom: white on petrol, red when something failed
+html {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--fl-petrol),
+      supporting-text-color: var(--fl-white),
+      container-shape: 14px,
+      supporting-text-size: 16px,
+      supporting-text-line-height: 1.4,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--fl-white),
+      container-shape: 18px,
+      subhead-size: 25px,
+      subhead-line-height: 1.15,
+      supporting-text-color: var(--fl-petrol),
+      supporting-text-size: 16px,
+      supporting-text-line-height: 1.5,
+    )
+  );
+  --mat-snack-bar-button-color: var(--fl-azure);
+}
+
+.fl-snack-failed {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--fl-stop),
+    )
+  );
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  font-weight: 750;
+  font-stretch: 112%;
+}
+
+.mat-mdc-dialog-actions {
+  gap: 8px;
+  padding: 8px 24px 20px !important;
+}
+
+// Buttons answer the finger
+.mat-mdc-button-base.mdc-button {
+  transition:
+    scale 0.12s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+.mat-mdc-unelevated-button:not(:disabled):hover {
+  box-shadow: 0 10px 22px -12px rgb(11 59 70 / 0.8);
+}
+
+// Behind a panel or a question, the page goes out of focus
+.fl-scrim {
+  background: rgb(6 34 43 / 0.36);
+  backdrop-filter: blur(5px);
+}
+
+// A panel floats over the right of the page; a pop-out, in the middle. Same frame, same glass.
+.fl-drawer,
+.fl-popout {
+  .mat-mdc-dialog-surface {
+    overflow: hidden;
+    background: var(--fl-white);
+    box-shadow:
+      var(--fl-pane-edge),
+      0 40px 90px -30px rgb(6 34 43 / 0.6);
+  }
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: 24px,
+    )
+  );
+}
+
+// A form around the frame must not take its height
+.fl-drawer form:has(> fl-panel-frame),
+.fl-popout form:has(> fl-panel-frame) {
+  display: contents;
+}
+
+// The title and the buttons stay in sight on a small screen: only the middle scrolls
+.fl-popout fl-panel-frame {
+  max-height: calc(100dvh - 48px);
+}
+
+fl-panel-frame > .body > * {
+  flex: none;
+}
+
+// A refusal is read at once, wherever the person has scrolled
+fl-panel-frame > .body > .fl-error[role='alert'] {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  margin: 0;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: #fdeceb;
+  box-shadow: 0 0 0 6px var(--fl-white);
+}
+
+.fl-drawer .mat-mdc-dialog-surface {
+  animation: fl-slide 0.42s var(--fl-soft) both;
+}
+
+.fl-popout .mat-mdc-dialog-surface {
+  animation: fl-pop 0.34s var(--fl-soft) both;
+}
+
+@keyframes fl-slide {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+@keyframes fl-pop {
+  from {
+    transform: translateY(18px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+// On a phone both rise from the bottom
+@media (max-width: 620px) {
+  .cdk-overlay-pane.fl-drawer,
+  .cdk-overlay-pane.fl-popout {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: auto !important;
+    max-height: 92dvh !important;
+    margin: auto 0 0 !important;
+
+    @include mat.dialog-overrides(
+      (
+        container-shape: 24px 24px 0 0,
+      )
+    );
+
+    .mat-mdc-dialog-surface {
+      animation-name: fl-rise;
+    }
+
+    fl-panel-frame {
+      height: auto;
+      max-height: 92dvh;
+    }
+  }
+}
+
+@keyframes fl-rise {
+  from {
+    transform: translateY(80px);
+    opacity: 0;
+  }
+}
+
+// Menus that open from a button
+.fl-menu.mat-mdc-menu-panel {
+  min-width: 236px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow:
+    var(--fl-pane-edge),
+    0 26px 60px -22px rgb(6 34 43 / 0.55);
+
+  .mat-mdc-menu-content {
+    padding: 7px;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 44px;
+    border-radius: 12px;
+    color: var(--fl-petrol);
+    font: 550 15.5px/1.3 var(--fl-text);
+  }
+
+  .mat-mdc-menu-item-text {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .leave {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    color: var(--fl-stop);
+  }
+}
+
+// The only red button: it declares a breakdown.
+.fl-stop-button {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--fl-stop),
+      filled-label-text-color: var(--fl-white),
+    )
+  );
+}
+
+// An icon and its words, on one line
+.mdc-button .mdc-button__label:has(fl-icon) {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+
+  fl-icon {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="routes.json" LogicalName="routes.json" />
+    <InternalsVisibleTo Include="Fleetly.Api.Tests" />
+  </ItemGroup>
+
+</Project>

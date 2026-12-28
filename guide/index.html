@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide d'utilisation de Fleetly</title>
+<meta name="description" content="Ouvrir une agence de location, ajouter ses voitures, réserver, signer le contrat, remettre et reprendre les clés : le guide illustré de Fleetly.">
+<style>
+@font-face{font-family:'Anybody';font-weight:100 900;font-stretch:50% 150%;font-display:swap;src:url(fonts/anybody.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans.woff2) format('woff2')}
+:root{--petrol:#0b3b46;--petrol2:#175563;--azure:#35b4f2;--pale:#d9f0fb;--peach:#ffb996;--lime:#f2f8f9;--asphalt:#3c4c53;--grey:#53656c;--line:#c5d7dd;--stop:#c92a23;--mark:#d6204e;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--lime);color:var(--petrol);font:17px/1.6 'Instrument Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Anybody','Arial Narrow',sans-serif;font-stretch:125%;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.7rem);font-weight:800;max-width:16ch}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:750;margin-bottom:.5rem}
+h3{font-size:1.25rem;font-weight:700;margin:2.4rem 0 .5rem}
+p,ul,ol{max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--azure);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+.top{background:var(--petrol);color:#fff;padding-block:44px 40px}
+.logo{width:52px;fill:currentcolor;display:block;margin-bottom:26px}.logo circle{fill:var(--azure)}
+.lead{font-size:1.15rem;margin:1.1rem 0 0;color:#e3f0f4}.lead.small{font-size:1rem}
+.road{list-style:none;counter-reset:s;margin:40px 0 0;padding:0;max-width:none;display:grid;grid-template-columns:repeat(10,1fr);position:relative}
+.road::before{content:'';position:absolute;left:0;right:0;top:0;height:34px;border-radius:17px;background:repeating-linear-gradient(90deg,#dbe6ea 0 20px,transparent 20px 38px) center/100% 3px no-repeat,var(--asphalt)}
+.road li{counter-increment:s;position:relative;padding:0 12px 0 0;font-size:.95rem;line-height:1.3}
+.road li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--azure);color:var(--petrol);font-weight:700;margin-bottom:12px}
+.road a{text-decoration-color:transparent}.road a:hover{text-decoration-color:currentcolor}
+.page{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:48px 96px}
+nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:.95rem}
+nav h2{font-size:1.1rem}
+nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:5px 10px;border-radius:8px;text-decoration:none}
+nav a:hover{background:var(--pale)}nav a[aria-current]{background:var(--petrol);color:#fff}
+nav .g{margin:14px 0 2px;padding-left:10px;color:var(--grey);font-size:.88rem}
+section{padding-bottom:72px}
+.who{color:var(--grey);margin:0 0 1.2rem}
+code{font:.92em/1.4 'Cascadia Mono',Consolas,monospace;background:#e2edf0;border-radius:5px;padding:.12em .35em;overflow-wrap:anywhere}
+kbd{font:inherit;font-size:.9em;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:.05em .45em;background:#fff}
+figure{margin:22px 0 14px;max-width:980px}
+figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px}
+figure img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+figure.tall{max-width:760px}figure.paper{max-width:520px}
+figcaption{color:var(--grey);font-size:.92rem;margin-top:8px}
+.marks{list-style:none;counter-reset:m;padding:0;margin:0 0 1.6rem}
+.marks li{counter-increment:m;position:relative;padding:0 0 .55rem 40px}
+.n,.marks li::before{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font:700 15px/1 system-ui,sans-serif}
+.marks li::before{content:counter(m);position:absolute;left:0;top:1px}
+.tip,.stop{background:var(--pale);border-radius:12px;padding:14px 18px}
+.stop{background:#fde7e5}
+.table{overflow-x:auto;max-width:980px;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:11px 16px;border-bottom:1px solid var(--line)}th{background:#e2edf0}tr:last-child td{border:0}
+td:first-child{font-weight:600;min-width:12ch}
+dialog{border:0;padding:0;background:none;max-width:96vw;max-height:96vh;overflow:auto;border-radius:14px}
+dialog::backdrop{background:rgb(11 40 48/.86)}
+dialog img{display:block;max-width:96vw;height:auto;cursor:zoom-out}
+dialog button{position:sticky;top:12px;left:12px;float:left;margin:12px;border:0;border-radius:20px;background:var(--petrol);color:#fff;font:600 15px 'Instrument Sans',system-ui,sans-serif;padding:10px 18px;cursor:pointer}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:none}nav ul{columns:2}nav .g{break-after:avoid}.road{grid-template-columns:repeat(2,1fr);gap:14px}.road::before{display:none}.road li{display:flex;gap:10px;align-items:center}.road li::before{flex:none;margin:0}}
+@media(max-width:520px){nav ul{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,dialog{display:none}.page{display:block}body{background:#fff}figure,.marks li{break-inside:avoid}}
+figure.phone{max-width:320px}
+footer{padding-block:28px 56px;color:var(--grey);border-top:1px solid var(--line)}
+footer p{max-width:80ch}
+.nb{white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Fleetly"><g transform="translate(6.5 0) skewX(-8)"><rect x="6" y="6" width="9" height="52" rx="4.5"/><rect x="19" y="6" width="37" height="14" rx="7"/><rect x="19" y="26" width="19" height="14" rx="7"/><circle cx="49" cy="33" r="7"/></g></svg>
+    <h1>Guide d'utilisation de Fleetly</h1>
+    <p class="lead">De l'ouverture d'une agence jusqu'à la première voiture rendue. Tout se fait dans le navigateur, sur ordinateur ou sur téléphone. Chaque image vient d'un vrai parcours, joué par une agence d'exemple, Médina Rent à Sfax.</p>
+    <p class="lead small">Les pastilles rouges <b class="n">1</b> du texte sont celles des images. Cliquez sur une image pour l'agrandir.</p>
+    <ol class="road" aria-label="Le parcours en dix arrêts">
+      <li><a href="#agence">Ouvrir l'agence</a></li><li><a href="#reglages">Régler les horaires, le RIB et les prix</a></li><li><a href="#voiture">Ajouter une voiture</a></li><li><a href="#papiers">Enregistrer ses papiers</a></li><li><a href="#client">Le client demande une voiture</a></li><li><a href="#paiements">Noter son paiement</a></li><li><a href="#contrat">Remplir le contrat</a></li><li><a href="#depart">Remettre les clés</a></li><li><a href="#retour">Reprendre la voiture</a></li><li><a href="#argent">Suivre l'argent</a></li>
+    </ol>
+  </div>
+</header>
+<div class="wrap page">
+<nav aria-label="Sommaire">
+  <h2>Sommaire</h2>
+  <ul>
+    <li><a href="#qui">Qui fait quoi</a></li>
+    <li class="g">L'agence</li>
+    <li><a href="#agence">Ouvrir son agence</a></li><li><a href="#reperes">Se repérer</a></li><li><a href="#reglages">Réglages, RIB et prix</a></li><li><a href="#voiture">Ajouter une voiture</a></li><li><a href="#papiers">Les quatre papiers</a></li><li><a href="#equipe">Inviter l'équipe</a></li>
+    <li class="g">Le client</li>
+    <li><a href="#client">Demander une voiture</a></li><li><a href="#payer">Payer la moitié ou tout</a></li><li><a href="#annuler">Suivre ou annuler</a></li>
+    <li class="g">Une location</li>
+    <li><a href="#paiements">Noter les paiements</a></li><li><a href="#comptoir">Réserver au comptoir</a></li><li><a href="#contrat">Le contrat</a></li><li><a href="#depart">Remettre les clés</a></li><li><a href="#pendant">Pendant la location</a></li><li><a href="#retour">Reprendre la voiture</a></li><li><a href="#degats">Dégâts et entretien</a></li>
+    <li class="g">Tous les jours</li>
+    <li><a href="#messages">Messages au client</a></li><li><a href="#planning">Calendrier et pannes</a></li><li><a href="#carte">Carte et alertes</a></li><li><a href="#argent">Factures et résultats</a></li><li><a href="#compte">Compte et mot de passe</a></li>
+    <li class="g">Aide</li>
+    <li><a href="#aide">Si un message vous arrête</a></li>
+  </ul>
+</nav>
+<main>
+
+<section id="qui">
+<h2>Qui fait quoi</h2>
+<div class="table"><table>
+<thead><tr><th>Qui</th><th>Comment il obtient son compte</th><th>Ce qu'il peut faire</th></tr></thead>
+<tbody>
+<tr><td>Administrateur de l'agence</td><td>Il ouvre son agence lui-même sur le site</td><td>Tout : voitures, prix, argent, équipe, réglages</td></tr>
+<tr><td>Employé</td><td>Une invitation par <span class="nb">e-mail</span>, envoyée par l'administrateur</td><td>Réservations, paiements, contrats, départs, retours, atelier, clients et factures. Pas les prix, ni les dépenses, ni l'équipe</td></tr>
+<tr><td>Client</td><td>Il s'inscrit lui-même, pendant sa réservation</td><td>Demander une voiture, annoncer son virement, lire son contrat, annuler</td></tr>
+</tbody></table></div>
+<p>Aucune carte bancaire n'est demandée sur le site. Le client paie l'agence, par virement ou sur place : la moitié pour réserver et le reste au départ, ou tout d'un coup. L'agence note chaque somme reçue.</p>
+</section>
+
+<section id="agence">
+<h2>Ouvrir son agence</h2>
+<p class="who">Le futur administrateur</p>
+<p>Sur l'accueil, cliquez sur « Ouvrir mon agence ». Trois étapes suffisent.</p>
+<figure class=""><button type="button" aria-label="Agrandir : L&#x27;entrée des agences sur l&#x27;accueil"><img loading="lazy" width="1500" height="938" alt="L&#x27;entrée des agences sur l&#x27;accueil" src="images/accueil-agences.webp"></button><figcaption>L'entrée des agences sur l'accueil</figcaption></figure>
+<h3>1. Votre compte</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Le compte de l&#x27;administrateur"><img loading="lazy" width="1500" height="938" alt="Le compte de l&#x27;administrateur" src="images/agence-compte.webp"></button><figcaption>Le compte de l'administrateur</figcaption></figure>
+<ol class="marks"><li>Votre prénom et votre nom, puis votre adresse <span class="nb">e-mail</span>.</li><li>Un mot de passe d'au moins 10 caractères.</li><li>« Créer mon compte ». Déjà inscrit ? Le lien juste en dessous sert à se connecter.</li></ol>
+<h3>2. Votre adresse <span class="nb">e-mail</span></h3>
+<figure class=""><button type="button" aria-label="Agrandir : Le code reçu par e-mail"><img loading="lazy" width="1500" height="938" alt="Le code reçu par e-mail" src="images/agence-code.webp"></button><figcaption>Le code reçu par e-mail</figcaption></figure>
+<ol class="marks"><li>Recopiez le code à 6 chiffres reçu par <span class="nb">e-mail</span>. Il est valable 15 minutes.</li><li>« Confirmer mon adresse ».</li><li>Rien reçu ? Regardez dans les courriers indésirables, puis demandez un autre code.</li></ol>
+<h3>3. Votre agence</h3>
+<figure class="tall"><button type="button" aria-label="Agrandir : La fiche de l&#x27;agence"><img loading="lazy" width="1500" height="1577" alt="La fiche de l&#x27;agence" src="images/agence-fiche.webp"></button><figcaption>La fiche de l'agence</figcaption></figure>
+<ol class="marks"><li>Le nom que vos clients verront.</li><li>L'adresse de votre vitrine. Elle se remplit toute seule à partir du nom, et vous pouvez la raccourcir.</li><li>La raison sociale, le matricule fiscal, l'adresse et le téléphone : ils s'impriment sur vos contrats et vos factures. Les nouvelles réservations sont annoncées à l'<span class="nb">e-mail</span> de l'agence.</li><li>« Ouvrir l'agence ». Votre espace s'ouvre aussitôt.</li></ol>
+</section>
+
+<section id="reperes">
+<h2>Se repérer</h2>
+<p class="who">Administrateur et employés</p>
+<figure class=""><button type="button" aria-label="Agrandir : L&#x27;espace d&#x27;une agence qui vient d&#x27;ouvrir"><img loading="lazy" width="1500" height="938" alt="L&#x27;espace d&#x27;une agence qui vient d&#x27;ouvrir" src="images/espace-agence.webp"></button><figcaption>L'espace d'une agence qui vient d'ouvrir</figcaption></figure>
+<ol class="marks"><li>Le menu. Un employé voit les quatre premières entrées.</li><li>Les pages de l'entrée choisie.</li><li>« Nouvelle réservation », toujours en haut à droite.</li><li>Votre carte : mon compte, voir la vitrine, changer de langue, se déconnecter.</li></ol>
+<p>« Trois pas pour ouvrir » reste affiché tant que l'agence n'a pas de voiture, de RIB et d'équipe.</p>
+<div class="table"><table>
+<thead><tr><th>Menu</th><th>Ce qu'on y fait</th></tr></thead>
+<tbody>
+<tr><td>Aujourd'hui</td><td>Les départs et les retours du jour, les demandes à confirmer, les alertes</td></tr>
+<tr><td>Planning</td><td>Le calendrier des voitures, la liste des réservations, la carte</td></tr>
+<tr><td>Parc</td><td>Les voitures et l'atelier</td></tr>
+<tr><td>Clients</td><td>Les fiches, les paiements et les factures</td></tr>
+<tr><td>Gestion</td><td>Le tableau de bord, les prix, les dépenses</td></tr>
+<tr><td>Agence</td><td>L'équipe, les réglages, le journal de ce qui a été fait</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="reglages">
+<h2>Réglages, RIB et prix</h2>
+<p class="who">Administrateur</p>
+<h3>Les règles de l'agence</h3>
+<p>Ouvrez <strong>Agence, Réglages</strong>.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page Réglages"><img loading="lazy" width="1500" height="938" alt="La page Réglages" src="images/reglages.webp"></button><figcaption>La page Réglages</figcaption></figure>
+<ol class="marks"><li>La raison sociale, puis l'adresse, à côté.</li><li>Le matricule fiscal et le téléphone.</li><li>Les heures d'ouverture et de fermeture. Un départ ou un retour en dehors est refusé.</li></ol>
+<p>Les autres règles ont déjà une valeur, que vous pouvez changer : 120 minutes de préparation entre deux locations, une voiture gardée 48 heures en attendant le paiement, l'annulation gratuite jusqu'à 48 heures avant le départ, puis 30 % gardés.</p>
+<h3>Le compte bancaire</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Le RIB de l&#x27;agence"><img loading="lazy" width="1500" height="938" alt="Le RIB de l&#x27;agence" src="images/rib.webp"></button><figcaption>Le RIB de l'agence</figcaption></figure>
+<ol class="marks"><li>Les 20 chiffres du RIB. Sa clé est vérifiée : une erreur de frappe est refusée.</li><li>Le titulaire du compte.</li><li>« Enregistrer le compte ». L'IBAN se calcule tout seul, et vos clients peuvent payer par virement.</li></ol>
+<p>Le RIB n'est montré qu'à un client qui a une réservation à payer. Sans RIB, les clients paient seulement à l'agence.</p>
+<h3>Les conditions du contrat</h3>
+<p>Plus bas, le texte des conditions s'imprime sur chaque contrat, en français et en anglais. Adaptez-le et faites-le relire par un juriste. Une nouvelle version sert aux prochains contrats ; ceux déjà signés gardent la leur.</p>
+<h3>Les prix</h3>
+<p>Ouvrez <strong>Gestion, Prix</strong>. Sept catégories sont prêtes, avec des montants d'exemple à remplacer par les vôtres.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page Prix, avec les sept catégories"><img loading="lazy" width="1500" height="938" alt="La page Prix, avec les sept catégories" src="images/prix.webp"></button><figcaption>La page Prix, avec les sept catégories</figcaption></figure>
+<ol class="marks"><li>« Modifier » change le nom, le prix par jour hors taxes, la caution, l'âge minimum du conducteur et l'ancienneté de son permis.</li><li>« Ajouter un prix de saison » pose un autre prix sur une période.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : La fenêtre du prix de saison"><img loading="lazy" width="1500" height="938" alt="La fenêtre du prix de saison" src="images/prix-saison.webp"></button><figcaption>La fenêtre du prix de saison</figcaption></figure>
+<ol class="marks"><li>Un nom, par exemple « Été ».</li><li>Les dates, et les jours de la semaine concernés.</li><li>Le prix par jour hors taxes. Si deux prix se croisent, la plus grande priorité l'emporte.</li><li>« Ajouter ce prix ».</li></ol>
+</section>
+
+<section id="voiture">
+<h2>Ajouter une voiture</h2>
+<p class="who">Administrateur</p>
+<p>Ouvrez <strong>Parc, Voitures</strong>, puis cliquez sur « Ajouter une voiture ».</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le formulaire d&#x27;ajout, rempli pour une Renault Clio"><img loading="lazy" width="1500" height="938" alt="Le formulaire d&#x27;ajout, rempli pour une Renault Clio" src="images/voiture-ajout.webp"></button><figcaption>Le formulaire d'ajout, rempli pour une Renault Clio</figcaption></figure>
+<ol class="marks"><li>Cherchez le modèle et cliquez sur sa photo : une partie de la fiche se remplit. « Autre modèle » affiche un dessin à la place de la photo.</li><li>La plaque, écrite comme <code>245 TU 1234</code>.</li><li>La catégorie, qui donne le prix. Descendez pour la date de première mise en circulation et le kilométrage.</li><li>« Ajouter au parc ».</li></ol>
+<p>La loi tunisienne limite l'âge des voitures qui entrent dans un parc : 3 mois au plus en dessous de 7 CV fiscaux, 12 mois à partir de 7 CV. Avec une date trop ancienne, la voiture est refusée :</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le refus d&#x27;une voiture trop ancienne"><img loading="lazy" width="1500" height="938" alt="Le refus d&#x27;une voiture trop ancienne" src="images/voiture-refus.webp"></button><figcaption>Le refus d'une voiture trop ancienne</figcaption></figure>
+<p>Une fois ajoutée, la voiture a sa page.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page d&#x27;une voiture"><img loading="lazy" width="1500" height="938" alt="La page d&#x27;une voiture" src="images/voiture-fiche.webp"></button><figcaption>La page d'une voiture</figcaption></figure>
+<ol class="marks"><li>« Papiers » : quatre manquent, c'est l'étape suivante.</li><li>« Envoyer à l'atelier » la bloque dans le calendrier.</li><li>« Entretien fait » note un travail terminé.</li><li>Les trois points : déclarer une panne, modifier la fiche, corriger le compteur, la vendre ou la retirer du parc.</li></ol>
+</section>
+
+<section id="papiers">
+<h2>Les quatre papiers</h2>
+<p class="who">Administrateur et employés</p>
+<p><strong>Sans ses quatre papiers valables, une voiture n'est proposée à personne.</strong> Sur la page de la voiture, ouvrez l'onglet « Papiers ».</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les papiers qui manquent"><img loading="lazy" width="1500" height="938" alt="Les papiers qui manquent" src="images/papiers-manquants.webp"></button><figcaption>Les papiers qui manquent</figcaption></figure>
+<ol class="marks"><li>Cliquez sur « Renouveler » sous « Carte d'exploitation ».</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : La fenêtre d&#x27;un papier"><img loading="lazy" width="1500" height="938" alt="La fenêtre d&#x27;un papier" src="images/papier.webp"></button><figcaption>La fenêtre d'un papier</figcaption></figure>
+<ol class="marks"><li>Le numéro, la date de délivrance et la date de fin.</li><li>« Enregistrer ».</li></ol>
+<p>Recommencez pour la visite technique, l'assurance et la vignette. Chaque papier affiche ensuite les jours qui lui restent.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les papiers enregistrés"><img loading="lazy" width="1500" height="938" alt="Les papiers enregistrés" src="images/papiers-ok.webp"></button><figcaption>Les papiers enregistrés</figcaption></figure>
+<p>La voiture se loue maintenant. Un papier doit rester valable jusqu'au retour du client : sinon, la voiture disparaît des résultats pour ces dates. Une alerte prévient l'agence avant la fin.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le parc avec trois voitures"><img loading="lazy" width="1500" height="938" alt="Le parc avec trois voitures" src="images/parc.webp"></button><figcaption>Le parc avec trois voitures</figcaption></figure>
+<p class="tip"><strong>L'agence apparaît sur l'accueil environ une minute après sa première voiture.</strong> Sa vitrine, elle, s'ouvre tout de suite, et vous pouvez donner son adresse à vos clients.</p>
+</section>
+
+<section id="equipe">
+<h2>Inviter l'équipe</h2>
+<p class="who">Administrateur</p>
+<p>Ouvrez <strong>Agence, Équipe</strong>.</p>
+<figure class=""><button type="button" aria-label="Agrandir : L&#x27;invitation d&#x27;un employé"><img loading="lazy" width="1500" height="938" alt="L&#x27;invitation d&#x27;un employé" src="images/equipe.webp"></button><figcaption>L'invitation d'un employé</figcaption></figure>
+<ol class="marks"><li>L'<span class="nb">e-mail</span> de la personne.</li><li>Son rôle : employé ou administrateur.</li><li>« Envoyer l'invitation ». Elle part par <span class="nb">e-mail</span> et reste valable 7 jours.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le lien d&#x27;invitation, montré une seule fois"><img loading="lazy" width="1500" height="938" alt="Le lien d&#x27;invitation, montré une seule fois" src="images/equipe-lien.webp"></button><figcaption>Le lien d'invitation, montré une seule fois</figcaption></figure>
+<ol class="marks"><li>Vous pouvez aussi copier le lien et l'envoyer vous-même. Il ne marche qu'avec cette adresse.</li></ol>
+<p>La personne ouvre le lien, choisit son mot de passe, puis recopie le code reçu par <span class="nb">e-mail</span> :</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page de la personne invitée"><img loading="lazy" width="1500" height="938" alt="La page de la personne invitée" src="images/invitation.webp"></button><figcaption>La page de la personne invitée</figcaption></figure>
+<ol class="marks"><li>Son prénom et son nom. Son adresse est déjà connue.</li><li>Un mot de passe d'au moins 10 caractères.</li><li>« Créer mon compte ».</li></ol>
+<p>La page Équipe sert ensuite à changer ses droits, à écrire son poste ou à la retirer.</p>
+</section>
+
+<section id="client">
+<h2>Demander une voiture</h2>
+<p class="who">Client</p>
+<p>Le client n'a pas besoin de compte pour chercher une voiture ou voir un prix.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La recherche sur l&#x27;accueil"><img loading="lazy" width="1500" height="938" alt="La recherche sur l&#x27;accueil" src="images/recherche.webp"></button><figcaption>La recherche sur l'accueil</figcaption></figure>
+<ol class="marks"><li>La ville et l'agence.</li><li>Le départ.</li><li>Le retour. Une location dure d'une heure à 90 jours.</li><li>« Voir les voitures libres ».</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Les voitures libres à ces dates"><img loading="lazy" width="1500" height="938" alt="Les voitures libres à ces dates" src="images/voitures.webp"></button><figcaption>Les voitures libres à ces dates</figcaption></figure>
+<ol class="marks"><li>« Voir le prix » ouvre le détail. Les curseurs du haut changent l'heure de départ et de retour.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le prix détaillé"><img loading="lazy" width="1500" height="938" alt="Le prix détaillé" src="images/prix-detaille.webp"></button><figcaption>Le prix détaillé</figcaption></figure>
+<ol class="marks"><li>« Réserver cette voiture ».</li></ol>
+<p>Le prix comprend tout. Pour 3 jours à 75 DT : 225 DT de location, 6 DT de prélèvement de l'État, 43,890 DT de TVA et 1 DT de timbre, soit 275,890 DT. La caution de 800 DT se dépose au départ et se rend au retour.</p>
+<h3>Créer son compte</h3>
+<figure class=""><button type="button" aria-label="Agrandir : La création du compte pendant la réservation"><img loading="lazy" width="1500" height="938" alt="La création du compte pendant la réservation" src="images/client-compte.webp"></button><figcaption>La création du compte pendant la réservation</figcaption></figure>
+<ol class="marks"><li>Le nom, l'<span class="nb">e-mail</span> et un mot de passe d'au moins 10 caractères.</li><li>« Créer mon compte ». Les dates et la voiture restent choisies.</li><li>« J'ai déjà un compte », pour une personne déjà inscrite.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le code qui confirme l&#x27;adresse"><img loading="lazy" width="1500" height="938" alt="Le code qui confirme l&#x27;adresse" src="images/client-code.webp"></button><figcaption>Le code qui confirme l'adresse</figcaption></figure>
+<ol class="marks"><li>Le code à 6 chiffres reçu par <span class="nb">e-mail</span>. L'agence écrira à cette adresse.</li><li>« Confirmer mon adresse ».</li></ol>
+</section>
+
+<section id="payer">
+<h2>Payer la moitié ou tout</h2>
+<p class="who">Client</p>
+<figure class="tall"><button type="button" aria-label="Agrandir : Le conducteur et le choix du paiement"><img loading="lazy" width="1500" height="1797" alt="Le conducteur et le choix du paiement" src="images/conducteur.webp"></button><figcaption>Le conducteur et le choix du paiement</figcaption></figure>
+<ol class="marks"><li>Le nom comme sur le permis, puis le téléphone et l'adresse.</li><li>Le numéro et la date du permis. L'âge et l'ancienneté du permis sont contrôlés selon la catégorie. La case WhatsApp autorise l'agence à y écrire aussi.</li><li>Combien maintenant : la moitié, et le reste au départ, ou la totalité.</li><li>Comment : par virement, ou directement à l'agence.</li><li>L'accord sur les conditions de location.</li><li>« Demander cette voiture ».</li></ol>
+<p>La voiture est gardée 48 heures, le temps de payer. Avec un virement, la page suivante donne le RIB de l'agence :</p>
+<figure class="tall"><button type="button" aria-label="Agrandir : La voiture gardée, et le virement à faire"><img loading="lazy" width="1500" height="1677" alt="La voiture gardée, et le virement à faire" src="images/demande-virement.webp"></button><figcaption>La voiture gardée, et le virement à faire</figcaption></figure>
+<ol class="marks"><li>Le RIB et l'IBAN, avec un bouton pour les copier. Le motif du virement est le numéro de la réservation.</li><li>Une fois le virement fait, sa référence.</li><li>« Prévenir l'agence ».</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le virement annoncé"><img loading="lazy" width="1500" height="938" alt="Le virement annoncé" src="images/virement-annonce.webp"></button><figcaption>Le virement annoncé</figcaption></figure>
+<ol class="marks"><li>L'agence est prévenue et la voiture reste gardée trois jours, le temps que l'argent arrive.</li></ol>
+<p>Pour payer à l'agence, la même page donne son adresse et ses horaires. Dans les deux cas, un <span class="nb">e-mail</span> reprend tout :</p>
+<figure class="paper"><button type="button" aria-label="Agrandir : L&#x27;e-mail reçu après la demande"><img loading="lazy" width="1140" height="1170" alt="L&#x27;e-mail reçu après la demande" src="images/message-demande.webp"></button><figcaption>L'e-mail reçu après la demande</figcaption></figure>
+</section>
+
+<section id="annuler">
+<h2>Suivre ou annuler sa réservation</h2>
+<p class="who">Client</p>
+<p>Dès que l'agence a noté le paiement, la réservation est confirmée.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La réservation confirmée"><img loading="lazy" width="1500" height="1184" alt="La réservation confirmée" src="images/client-confirmee.webp"></button><figcaption>La réservation confirmée</figcaption></figure>
+<ol class="marks"><li>La facture, en PDF. « Lire le contrat » se trouve juste au-dessus.</li><li>Ce qui reste à payer au départ.</li><li>« Annuler la réservation ».</li></ol>
+<p>Avant d'annuler, le client voit ce que l'agence lui rendra :</p>
+<figure class=""><button type="button" aria-label="Agrandir : La confirmation de l&#x27;annulation"><img loading="lazy" width="1500" height="938" alt="La confirmation de l&#x27;annulation" src="images/annuler.webp"></button><figcaption>La confirmation de l'annulation</figcaption></figure>
+<p>Plus de 48 heures avant le départ, tout est rendu. Après, l'agence garde 30 % du loyer et le timbre : ici, 194,565 DT sont à rendre sur 275,890.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Une réservation annulée la veille, avec son avoir"><img loading="lazy" width="1500" height="1180" alt="Une réservation annulée la veille, avec son avoir" src="images/client-annulee.webp"></button><figcaption>Une réservation annulée la veille, avec son avoir</figcaption></figure>
+<ol class="marks"><li>L'avoir, qui corrige la facture. La voiture redevient libre.</li><li>La somme que l'agence doit rendre.</li></ol>
+<p>« Mes réservations », en haut de la page, réunit toutes les locations du client chez cette agence.</p>
+</section>
+
+<section id="paiements">
+<h2>Noter les paiements</h2>
+<p class="who">Administrateur et employés</p>
+<p>Les demandes en ligne arrivent dans <strong>Aujourd'hui</strong>, et par <span class="nb">e-mail</span> à l'agence.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Une demande à confirmer"><img loading="lazy" width="1500" height="938" alt="Une demande à confirmer" src="images/demandes.webp"></button><figcaption>Une demande à confirmer</figcaption></figure>
+<ol class="marks"><li>Le nom ouvre la réservation. Ici, le client annonce un virement et donne sa référence.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Une réservation qui attend son paiement"><img loading="lazy" width="1500" height="938" alt="Une réservation qui attend son paiement" src="images/reservation-attente.webp"></button><figcaption>Une réservation qui attend son paiement</figcaption></figure>
+<ol class="marks"><li>Quand l'argent est arrivé sur votre compte, « Noter un paiement ».</li><li>« Confirmer sans attendre » garde la voiture pour un client de confiance. La somme reste à encaisser avant de remettre les clés.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : La somme reçue"><img loading="lazy" width="1500" height="938" alt="La somme reçue" src="images/noter-paiement.webp"></button><figcaption>La somme reçue</figcaption></figure>
+<ol class="marks"><li>Le montant que le client devait payer est déjà écrit.</li><li>Le moyen : espèces, carte, chèque ou virement.</li><li>« J'ai reçu cette somme ». La réservation est confirmée, la facture est créée et le client reçoit un <span class="nb">e-mail</span>.</li></ol>
+<p>Une erreur ? « Corriger », à côté de la somme, écrit une ligne inverse : rien ne s'efface.</p>
+<h3>Rendre de l'argent</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Une réservation annulée par le client"><img loading="lazy" width="1500" height="938" alt="Une réservation annulée par le client" src="images/a-rendre.webp"></button><figcaption>Une réservation annulée par le client</figcaption></figure>
+<ol class="marks"><li>Rendez d'abord la somme au client, puis cliquez sur « Noter le remboursement ».</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le remboursement noté"><img loading="lazy" width="1500" height="938" alt="Le remboursement noté" src="images/rembourser.webp"></button><figcaption>Le remboursement noté</figcaption></figure>
+<ol class="marks"><li>La somme à rendre est déjà calculée.</li><li>« J'ai rendu cette somme ». Le client reçoit un <span class="nb">e-mail</span>.</li></ol>
+<h3>Toutes les sommes du mois</h3>
+<p><strong>Clients, Paiements</strong> montre ce qui est à recevoir, ce qui est à rendre, et le registre du mois par moyen de paiement.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les paiements du mois"><img loading="lazy" width="1500" height="1003" alt="Les paiements du mois" src="images/paiements-registre.webp"></button><figcaption>Les paiements du mois</figcaption></figure>
+</section>
+
+<section id="comptoir">
+<h2>Réserver au comptoir</h2>
+<p class="who">Administrateur et employés</p>
+<p>Pour un client devant vous ou au téléphone, cliquez sur « Nouvelle réservation ».</p>
+<figure class="tall"><button type="button" aria-label="Agrandir : Une réservation au comptoir"><img loading="lazy" width="1500" height="2189" alt="Une réservation au comptoir" src="images/comptoir.webp"></button><figcaption>Une réservation au comptoir</figcaption></figure>
+<ol class="marks"><li>Les dates. Le prochain départ possible est proposé.</li><li>Une voiture libre.</li><li>Un client déjà venu : tapez son nom ou son téléphone, puis cliquez sur lui. Sinon, remplissez sa fiche en dessous.</li><li>Ce qu'il paie aujourd'hui : la moitié, tout ou rien. Ici, 174 DT en espèces.</li><li>« Réserver ». La réservation est ferme tout de suite.</li></ol>
+<p>La réservation s'ouvre. Toute la suite part de cette page.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page d&#x27;une réservation"><img loading="lazy" width="1500" height="938" alt="La page d&#x27;une réservation" src="images/reservation.webp"></button><figcaption>La page d'une réservation</figcaption></figure>
+<ol class="marks"><li>« Remettre les clés », le jour du départ.</li><li>« Remplir le contrat ».</li><li>« Ajouter un conducteur ».</li><li>« Changer de voiture au calendrier ».</li><li>« Annuler ». Quand l'agence annule, tout ce que le client a payé est à lui rendre.</li></ol>
+</section>
+
+<section id="contrat">
+<h2>Le contrat</h2>
+<p class="who">Administrateur et employés</p>
+<p>Depuis la réservation, cliquez sur « Remplir le contrat ». L'aperçu, à droite, change pendant que vous écrivez.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le contrat à remplir"><img loading="lazy" width="1500" height="938" alt="Le contrat à remplir" src="images/contrat.webp"></button><figcaption>Le contrat à remplir</figcaption></figure>
+<ol class="marks"><li>La pièce d'identité de chaque conducteur, obligatoire avant de remettre les clés. Une carte d'identité tunisienne porte 8 chiffres.</li><li>« Enregistrer ». Plus bas : les lieux, la caution, l'équipement remis et les conditions particulières.</li><li>« Imprimer ».</li><li>« Envoyer au client ».</li><li>« Ouvrir le PDF ».</li></ol>
+<figure class="paper"><button type="button" aria-label="Agrandir : La première page du contrat en PDF"><img loading="lazy" width="910" height="1287" alt="La première page du contrat en PDF" src="images/pdf-1.webp"></button><figcaption>La première page du contrat en PDF</figcaption></figure>
+<p>Avant la signature, le PDF porte la mention « Brouillon ». « Envoyer au client » fait partir un <span class="nb">e-mail</span> avec un lien :</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le contrat envoyé"><img loading="lazy" width="1500" height="938" alt="Le contrat envoyé" src="images/contrat-envoye.webp"></button><figcaption>Le contrat envoyé</figcaption></figure>
+<ol class="marks"><li>« Copier le lien », pour l'envoyer vous-même.</li><li>« Envoyer sur WhatsApp » ouvre WhatsApp avec le message prêt.</li></ol>
+<p>Le client lit son contrat sans mot de passe, sur son téléphone s'il le veut. La réservation indique quand il l'a ouvert.</p>
+<figure class="phone"><button type="button" aria-label="Agrandir : Le contrat sur le téléphone du client"><img loading="lazy" width="780" height="1600" alt="Le contrat sur le téléphone du client" src="images/contrat-telephone.webp"></button><figcaption>Le contrat sur le téléphone du client</figcaption></figure>
+</section>
+
+<section id="depart">
+<h2>Remettre les clés</h2>
+<p class="who">Administrateur et employés</p>
+<p>Les clés se remettent au plus tôt 2 heures avant le départ. Partez de <strong>Aujourd'hui</strong> :</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les départs du jour"><img loading="lazy" width="1500" height="938" alt="Les départs du jour" src="images/aujourdhui.webp"></button><figcaption>Les départs du jour</figcaption></figure>
+<ol class="marks"><li>« Remettre les clés ».</li></ol>
+<figure class="tall"><button type="button" aria-label="Agrandir : La remise des clés"><img loading="lazy" width="1500" height="2078" alt="La remise des clés" src="images/depart.webp"></button><figcaption>La remise des clés</figcaption></figure>
+<ol class="marks"><li>Le kilométrage et le carburant. Notez les marques déjà présentes sur le dessin de la voiture.</li><li>Le reste du prix, à encaisser maintenant.</li><li>La caution reçue.</li><li>La signature du client, au doigt ou à la souris. « Signé sur papier » la remplace si vous avez imprimé le contrat.</li><li>« Signer et remettre les clés ».</li></ol>
+<p>Le contrat reçoit son numéro, par exemple C-2026-00001, et ne peut plus changer. S'il manque une pièce d'identité, l'étape « Contrat » le dit en rouge et mène au formulaire.</p>
+</section>
+
+<section id="pendant">
+<h2>Pendant la location</h2>
+<p class="who">Administrateur et employés</p>
+<figure class=""><button type="button" aria-label="Agrandir : Une location en cours"><img loading="lazy" width="1500" height="938" alt="Une location en cours" src="images/en-cours.webp"></button><figcaption>Une location en cours</figcaption></figure>
+<ol class="marks"><li>« Reprendre la voiture », au retour.</li><li>« Prolonger ».</li><li>« Retour en retard ».</li><li>« Donner une autre voiture ».</li></ol>
+<h3>Prolonger</h3>
+<figure class=""><button type="button" aria-label="Agrandir : La prolongation, avec son supplément"><img loading="lazy" width="1500" height="938" alt="La prolongation, avec son supplément" src="images/prolonger.webp"></button><figcaption>La prolongation, avec son supplément</figcaption></figure>
+<ol class="marks"><li>Le nouveau retour. Le supplément se calcule aussitôt ; le client le paie maintenant ou au retour.</li><li>Le client signe, puis « Signer l'avenant ».</li></ol>
+<h3>Retour en retard</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Un retard annoncé"><img loading="lazy" width="1500" height="938" alt="Un retard annoncé" src="images/retard.webp"></button><figcaption>Un retard annoncé</figcaption></figure>
+<ol class="marks"><li>L'heure de retour attendue. Si un autre client attend cette voiture, il apparaît ici.</li><li>« Enregistrer le retard ». Le retard se paie au retour, selon le contrat.</li></ol>
+<h3>Donner une autre voiture</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Le remplacement d&#x27;une voiture"><img loading="lazy" width="1500" height="938" alt="Le remplacement d&#x27;une voiture" src="images/remplacement.webp"></button><figcaption>Le remplacement d'une voiture</figcaption></figure>
+<ol class="marks"><li>La nouvelle voiture, puis l'état de celle qui revient et la raison, plus bas.</li><li>« Remettre les nouvelles clés », une fois l'avenant signé. Le contrat continue au même prix.</li></ol>
+</section>
+
+<section id="retour">
+<h2>Reprendre la voiture</h2>
+<p class="who">Administrateur et employés</p>
+<figure class="tall"><button type="button" aria-label="Agrandir : Le retour d&#x27;une voiture avec un dégât"><img loading="lazy" width="1500" height="1650" alt="Le retour d&#x27;une voiture avec un dégât" src="images/retour.webp"></button><figcaption>Le retour d'une voiture avec un dégât</figcaption></figure>
+<ol class="marks"><li>Le kilométrage et le carburant. Le carburant manquant et le retard s'ajoutent à droite.</li><li>Le type de dégât, s'il y en a un.</li><li>Sa place : choisissez la zone puis « Ajouter dans cette zone », ou cliquez sur le dessin. Vous pouvez joindre une photo.</li><li>Ce que vous gardez sur la caution, avec la raison, que le client lira.</li><li>« Reprendre la voiture et clore ».</li></ol>
+<p>Rendez le reste de la caution au client. La réservation garde tous ses documents : contrat, avenants, factures et les deux états de la voiture.</p>
+<figure class="tall"><button type="button" aria-label="Agrandir : La location terminée et ses documents"><img loading="lazy" width="1500" height="1833" alt="La location terminée et ses documents" src="images/terminee.webp"></button><figcaption>La location terminée et ses documents</figcaption></figure>
+<p>La voiture se reloue après le temps de préparation, 2 heures par défaut.</p>
+</section>
+
+<section id="degats">
+<h2>Dégâts et entretien</h2>
+<p class="who">Administrateur et employés</p>
+<p>Un dégât noté au retour ouvre un dossier sur la page de la voiture, onglet « État et dégâts ».</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le dégât ouvert sur la page de la voiture"><img loading="lazy" width="1500" height="938" alt="Le dégât ouvert sur la page de la voiture" src="images/degats.webp"></button><figcaption>Le dégât ouvert sur la page de la voiture</figcaption></figure>
+<ol class="marks"><li>« Faire réparer » réserve un passage à l'atelier.</li><li>« Ouvrir le dossier », pour le devis puis le coût.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Le dossier du dégât"><img loading="lazy" width="1500" height="938" alt="Le dossier du dégât" src="images/dossier-degat.webp"></button><figcaption>Le dossier du dégât</figcaption></figure>
+<ol class="marks"><li>Le coût de la réparation, une fois la voiture réparée.</li><li>« Clore le dossier ». La dépense s'ajoute toute seule aux comptes.</li></ol>
+<h3>Entretien</h3>
+<figure class=""><button type="button" aria-label="Agrandir : Le plan d&#x27;entretien d&#x27;une voiture"><img loading="lazy" width="1500" height="938" alt="Le plan d&#x27;entretien d&#x27;une voiture" src="images/entretien.webp"></button><figcaption>Le plan d'entretien d'une voiture</figcaption></figure>
+<ol class="marks"><li>« Noter un entretien » : cochez ce qui a été fait, la date, le kilométrage et le coût.</li><li>Le rythme de chaque travail, que vous pouvez changer.</li></ol>
+<p><strong>Parc, Atelier</strong> réunit tout ce qui attend : voitures à l'atelier, entretiens à faire, dégâts à réparer, papiers qui se terminent.</p>
+<figure class=""><button type="button" aria-label="Agrandir : L&#x27;atelier de Jasmin, une agence d&#x27;exemple avec un parc complet"><img loading="lazy" width="1500" height="938" alt="L&#x27;atelier de Jasmin, une agence d&#x27;exemple avec un parc complet" src="images/atelier.webp"></button><figcaption>L'atelier de Jasmin, une agence d'exemple avec un parc complet</figcaption></figure>
+</section>
+
+<section id="messages">
+<h2>Messages au client</h2>
+<p class="who">Ils partent tout seuls</p>
+<p>Fleetly écrit au client par <span class="nb">e-mail</span> à chaque étape, dans sa langue :</p>
+<div class="table"><table>
+<thead><tr><th>Quand</th><th>Ce que le client lit</th></tr></thead>
+<tbody>
+<tr><td>Il demande une voiture</td><td>La somme à payer, la date limite, le RIB et le motif du virement</td></tr>
+<tr><td>Le délai de paiement approche</td><td>Un rappel, s'il n'a pas annoncé de virement</td></tr>
+<tr><td>L'agence note son paiement</td><td>La réservation est confirmée, avec le reste à payer</td></tr>
+<tr><td>La veille du départ</td><td>L'heure, l'adresse, le reste à payer, la caution et les papiers à apporter</td></tr>
+<tr><td>La veille du retour</td><td>L'heure attendue et le niveau de carburant</td></tr>
+<tr><td>Quelque chose change</td><td>Contrat à lire, autre voiture, prolongation, retard, annulation, somme rendue</td></tr>
+<tr><td>La voiture est revenue</td><td>La location est terminée, merci</td></tr>
+</tbody></table></div>
+<p>Les rappels partent entre 8 h et 20 h. Le client peut répondre au message : sa réponse arrive à l'agence.</p>
+<p>Chaque message s'affiche aussi dans la réservation, avec son état : en route, envoyé ou non remis. « Envoyer sur WhatsApp », à côté, ouvre la conversation avec le texte prêt. Si votre site est relié à un compte WhatsApp Business, les messages y partent aussi tout seuls, pour les clients qui l'ont accepté.</p>
+</section>
+
+<section id="planning">
+<h2>Calendrier et pannes</h2>
+<p class="who">Administrateur et employés</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le calendrier de Jasmin"><img loading="lazy" width="1500" height="938" alt="Le calendrier de Jasmin" src="images/calendrier.webp"></button><figcaption>Le calendrier de Jasmin</figcaption></figure>
+<ol class="marks"><li>Une réservation. Cliquez dessus pour l'ouvrir ou la déplacer, ou glissez-la vers une autre voiture. Le trait qui suit est le temps de préparation.</li><li>« Panne », au bout de chaque ligne.</li></ol>
+<figure class=""><button type="button" aria-label="Agrandir : Déplacer une réservation"><img loading="lazy" width="1500" height="938" alt="Déplacer une réservation" src="images/deplacer.webp"></button><figcaption>Déplacer une réservation</figcaption></figure>
+<ol class="marks"><li>Une voiture libre à ces dates.</li><li>« Déplacer, au même prix ».</li></ol>
+<p>En cas de panne, Fleetly cherche une voiture pour chaque client touché :</p>
+<figure class=""><button type="button" aria-label="Agrandir : Une panne, et la voiture proposée au client"><img loading="lazy" width="1500" height="938" alt="Une panne, et la voiture proposée au client" src="images/panne.webp"></button><figcaption>Une panne, et la voiture proposée au client</figcaption></figure>
+<ol class="marks"><li>« Panne ou dégât », ou « Entretien ». Indiquez jusqu'à quand la voiture est bloquée.</li><li>La voiture proposée à chaque client. Vous pouvez en choisir une autre.</li><li>« Bloquer et changer de voiture » fait tout en une fois, et prévient les clients.</li></ol>
+</section>
+
+<section id="carte">
+<h2>Carte et alertes</h2>
+<p class="who">Administrateur et employés</p>
+<figure class=""><button type="button" aria-label="Agrandir : La carte en direct de Jasmin"><img loading="lazy" width="1500" height="938" alt="La carte en direct de Jasmin" src="images/carte.webp"></button><figcaption>La carte en direct de Jasmin</figcaption></figure>
+<ol class="marks"><li>« Dessiner une zone » : cliquez les coins sur la carte, nommez la zone, puis enregistrez. Une alerte part quand une voiture louée en sort.</li></ol>
+<p>Cliquez sur une voiture pour voir son client, sa vitesse et son trajet. Sur ces images, les positions sont simulées.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les alertes de Jasmin"><img loading="lazy" width="1500" height="938" alt="Les alertes de Jasmin" src="images/alertes.webp"></button><figcaption>Les alertes de Jasmin</figcaption></figure>
+<p><strong>Aujourd'hui, Alertes</strong> montre les excès de vitesse, les sorties de zone, les entretiens et les papiers à renouveler. « C'est vu » retire l'alerte du compteur. Elle se ferme seule quand le problème est réglé.</p>
+</section>
+
+<section id="argent">
+<h2>Factures et résultats</h2>
+<p class="who">Employés pour les factures, administrateur pour le reste</p>
+<p><strong>Clients, Factures</strong> liste les factures du mois et leur total. L'administrateur y télécharge le registre des locations, une ligne par location, pour un comptable ou une autorité.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le total du mois et le registre des locations"><img loading="lazy" width="1500" height="938" alt="Le total du mois et le registre des locations" src="images/factures.webp"></button><figcaption>Le total du mois et le registre des locations</figcaption></figure>
+<ol class="marks"><li>« Télécharger (CSV) » ouvre le registre dans un tableur.</li></ol>
+<p><strong>Gestion, Dépenses</strong> sert à noter le carburant, l'assurance, le loyer ou les salaires. Les entretiens et les réparations s'y ajoutent seuls.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Les dépenses du mois"><img loading="lazy" width="1500" height="938" alt="Les dépenses du mois" src="images/depenses.webp"></button><figcaption>Les dépenses du mois</figcaption></figure>
+<p><strong>Gestion, Tableau de bord</strong> montre ce qui reste à la fin du mois, le taux de location, ce qu'il faut faire maintenant et ce qu'il faut reverser à l'État.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le tableau de bord de Jasmin"><img loading="lazy" width="1500" height="938" alt="Le tableau de bord de Jasmin" src="images/tableau-de-bord.webp"></button><figcaption>Le tableau de bord de Jasmin</figcaption></figure>
+<p><strong>Agence, Journal</strong> dit qui a fait quoi, et quand. Rien ne s'y modifie.</p>
+</section>
+
+<section id="compte">
+<h2>Compte et mot de passe</h2>
+<p class="who">Tout le monde</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page de connexion"><img loading="lazy" width="1500" height="938" alt="La page de connexion" src="images/connexion.webp"></button><figcaption>La page de connexion</figcaption></figure>
+<ol class="marks"><li>L'adresse <span class="nb">e-mail</span>.</li><li>« Se connecter ». Une agence arrive dans son espace, un client dans ses réservations.</li><li>« Mot de passe oublié ? ».</li></ol>
+<h3>Mot de passe oublié</h3>
+<p>Écrivez votre adresse : un lien part par <span class="nb">e-mail</span>. Il est valable une heure et ne sert qu'une fois.</p>
+<figure class=""><button type="button" aria-label="Agrandir : Le nouveau mot de passe"><img loading="lazy" width="1500" height="938" alt="Le nouveau mot de passe" src="images/oubli-nouveau.webp"></button><figcaption>Le nouveau mot de passe</figcaption></figure>
+<ol class="marks"><li>Le nouveau mot de passe.</li><li>« Changer le mot de passe ». Vos autres appareils sont déconnectés.</li></ol>
+<h3>Mon compte</h3>
+<p>Ouvrez votre carte en bas du menu, puis « Mon compte ». Un client clique sur son prénom, en haut de la page.</p>
+<figure class=""><button type="button" aria-label="Agrandir : La page Mon compte"><img loading="lazy" width="1500" height="938" alt="La page Mon compte" src="images/mon-compte.webp"></button><figcaption>La page Mon compte</figcaption></figure>
+<ol class="marks"><li>La photo : JPEG, PNG ou WebP.</li><li>Le retour à l'espace de l'agence.</li></ol>
+<p>Plus bas : vos informations, « Changer mon mot de passe » et « Supprimer mon compte ». Un membre d'une équipe doit d'abord en être retiré, et un client doit avoir terminé ou annulé ses réservations.</p>
+</section>
+
+<section id="aide">
+<h2>Si un message vous arrête</h2>
+<div class="table"><table>
+<thead><tr><th>Ce que vous lisez</th><th>Ce qu'il faut faire</th></tr></thead>
+<tbody>
+<tr><td>Aucune voiture libre, alors que le parc en a</td><td>Vérifiez les quatre papiers de la voiture, leur date de fin et le temps de préparation après la location précédente</td></tr>
+<tr><td>« L'agence est fermée à cette heure »</td><td>Changez l'heure, ou les horaires dans Agence, Réglages</td></tr>
+<tr><td>« Trop tôt : les clés se remettent au plus tôt 2 heures avant le départ »</td><td>Attendez, ou faites une réservation qui commence tout de suite</td></tr>
+<tr><td>« Il manque la pièce d'identité »</td><td>Remplissez le contrat, puis enregistrez</td></tr>
+<tr><td>« Il manque : le reste du prix » ou « la caution »</td><td>Encaissez la somme, puis cochez sa case</td></tr>
+<tr><td>« Un papier de la voiture expire avant le retour »</td><td>Renouvelez le papier, ou changez de voiture</td></tr>
+<tr><td>« La voiture est déjà immobilisée à ces dates »</td><td>Changez la date de fin depuis sa ligne du calendrier</td></tr>
+<tr><td>« La loi refuse cette voiture dans un parc de location »</td><td>La première mise en circulation est trop ancienne</td></tr>
+<tr><td>« Le conducteur est trop jeune » ou « Le permis est trop récent »</td><td>Choisissez une autre catégorie, ou changez ses règles dans Gestion, Prix</td></tr>
+<tr><td>« Le compteur ne peut pas reculer »</td><td>Relisez le kilométrage. Une vraie erreur se corrige sur la page de la voiture, dans les trois points</td></tr>
+<tr><td>Le code ou le lien n'arrive pas par <span class="nb">e-mail</span></td><td>Regardez dans les courriers indésirables, puis demandez-en un autre</td></tr>
+<tr><td>« Ce lien n'est plus valable »</td><td>Il a déjà servi ou il a expiré : demandez une autre invitation, ou un autre lien de mot de passe</td></tr>
+<tr><td>« Trop de demandes en peu de temps »</td><td>Attendez une minute</td></tr>
+</tbody></table></div>
+</section>
+</main>
+</div>
+<footer class="wrap"><p>Les personnes, les agences et les sommes de ce guide sont inventées. Les photos des voitures viennent de Wikimedia Commons ; leurs auteurs et leurs licences sont cités sur la page « Crédits des photos » de l'application.</p></footer>
+<dialog aria-label="Image agrandie"><button type="button" autofocus>Fermer</button><img alt=""></dialog>
+<script>
+const big = document.querySelector('dialog'), picture = big.querySelector('img');
+for (const button of document.querySelectorAll('figure button'))
+  button.onclick = () => { const { src, alt } = button.firstChild; picture.src = src; picture.alt = alt; big.showModal(); big.scrollTop = 0; };
+big.onclick = () => big.close();
+const links = new Map([...document.querySelectorAll('nav a')].map((a) => [a.hash.slice(1), a]));
+const parts = [...document.querySelectorAll('main section')];
+const here = () => {
+  const now = parts.filter((part) => part.getBoundingClientRect().top < 160).pop() ?? parts[0];
+  for (const [id, link] of links) id === now.id ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+};
+addEventListener('scroll', here, { passive: true });
+here();
+</script>
+</body>
+</html>

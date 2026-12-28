@@ -1,0 +1,5 @@
+# Caddy asks for the certificate of the domain by itself, renews it, and sends http to https.
+{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8080
+}

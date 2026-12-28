@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Fleetly.Api/Fleetly.Api.csproj" />
+    <ProjectReference Include="../Fleetly.Domain/Fleetly.Domain.csproj" />
+    <ProjectReference Include="../Fleetly.Infrastructure/Fleetly.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Demo/*.png" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Fleetly.Api.Tests" />
+  </ItemGroup>
+
+</Project>

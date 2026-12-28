@@ -1,0 +1,163 @@
+<main>
+  <fl-road-scene [hour]="now" [position]="64">
+    <div class="over">
+      <header>
+        <a class="brand" routerLink="/"><fl-logo animated />Fleetly</a>
+        <nav [attr.aria-label]="t('Menu', 'Menu')">
+          <a class="jump" routerLink="/" fragment="agences">{{ t('Agences', 'Agencies') }}</a>
+          <a class="jump" routerLink="/" fragment="entretien">{{
+            t('Entretien', 'Maintenance')
+          }}</a>
+          <a class="jump" routerLink="/" fragment="pro">{{ t('Pour les pros', 'For agencies') }}</a>
+          @for (agency of session.agencies(); track agency.slug) {
+            <a [routerLink]="['/office', agency.slug, 'today']"
+              >{{ t('Espace', 'Office') }} {{ agency.name }}</a
+            >
+          }
+          @if (session.account()) {
+            <a routerLink="/account">{{ t('Mon compte', 'My account') }}</a>
+          } @else {
+            <a routerLink="/sign-in">{{ t('Se connecter', 'Sign in') }}</a>
+          }
+          <fl-language-switch />
+        </nav>
+      </header>
+      <div class="opening">
+        <div class="words">
+          <h1>
+            {{ t('Une voiture en Tunisie, à l’heure près', 'A car in Tunisia, to the hour') }}
+          </h1>
+          <p>
+            {{
+              t(
+                'Les voitures affichées sont vraiment libres à vos dates. Le prix comprend toutes les taxes, et le contrat se lit avant de venir.',
+                'The cars you see are really free on your dates. The price includes every tax, and you read the contract before you come.'
+              )
+            }}
+          </p>
+        </div>
+        <form class="fl-glass" (submit)="go($event)">
+          <fieldset>
+            <legend>{{ t('Prendre la voiture à', 'Pick the car up in') }}</legend>
+            @if (many()) {
+              <select
+                #town
+                class="fl-input"
+                [attr.aria-label]="t('Ville et agence', 'City and agency')"
+                (change)="slug.set(town.value)"
+              >
+                @for (agency of byCity(); track agency.slug) {
+                  <option [value]="agency.slug" [selected]="agency.slug === slug()">
+                    {{ agency.city }}, {{ agency.name }}
+                  </option>
+                }
+              </select>
+            }
+            @for (agency of many() ? [] : (list() ?? []); track agency.slug) {
+              <label class="place">
+                <input
+                  type="radio"
+                  name="agency"
+                  [value]="agency.slug"
+                  [checked]="agency.slug === slug()"
+                  (change)="slug.set(agency.slug)"
+                />
+                <span
+                  ><b>{{ agency.city }}</b
+                  >{{ agency.name }}</span
+                >
+              </label>
+            }
+            @if (!list()?.length) {
+              <p>
+                @if (agencies.error()) {
+                  {{
+                    t(
+                      'Le serveur ne répond pas. Rechargez la page.',
+                      'The server does not answer. Reload the page.'
+                    )
+                  }}
+                } @else if (agencies.isLoading()) {
+                  {{ t('Recherche des agences…', 'Looking for the agencies…') }}
+                } @else {
+                  {{ t("Aucune agence n'est encore ouverte.", 'No agency is open yet.') }}
+                }
+              </p>
+            }
+          </fieldset>
+          <div class="dates">
+            <label class="fl-label"
+              >{{ t('Départ', 'Pick-up')
+              }}<input
+                #a
+                class="fl-input"
+                type="date"
+                required
+                [min]="today"
+                [value]="from()"
+                (change)="a.value && from.set(a.value)"
+            /></label>
+            <label class="fl-label"
+              >{{ t('Retour', 'Return')
+              }}<input
+                #b
+                class="fl-input"
+                type="date"
+                required
+                [min]="from()"
+                [value]="to()"
+                (change)="b.value && to.set(b.value)"
+            /></label>
+          </div>
+          <button matButton="filled" type="submit" [disabled]="!slug() || days() < 0">
+            {{ t('Voir les voitures libres', 'See the free cars') }}
+            <span class="length">{{ length() }}</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </fl-road-scene>
+  <fl-agencies id="agences" [agencies]="list() ?? []" />
+  <fl-journey />
+  <fl-care id="entretien" />
+  <fl-for-agencies id="pro" />
+  <fl-questions />
+</main>
+<footer class="fl-dark">
+  <div class="sign">
+    <a class="brand" routerLink="/"><fl-logo />Fleetly</a>
+    <p>
+      {{
+        t(
+          'Location de voitures en Tunisie : les clients réservent, les agences gèrent leur parc.',
+          'Car rental in Tunisia: customers book, agencies run their fleet.'
+        )
+      }}
+      @if (demo()) {
+        {{
+          t(
+            'Démonstration : les agences, les clients et les plaques sont fictifs, les positions GPS sont simulées.',
+            'Demonstration: the agencies, customers and plates are fictitious, the GPS positions are simulated.'
+          )
+        }}
+      }
+    </p>
+  </div>
+  <nav [attr.aria-label]="t('Agences', 'Agencies')">
+    <h2>{{ t('Louer', 'Rent') }}</h2>
+    @for (agency of list(); track agency.slug) {
+      <a [routerLink]="['/a', agency.slug]">{{ agency.name }}, {{ agency.city }}</a>
+    }
+  </nav>
+  <nav [attr.aria-label]="t('Service', 'Service')">
+    <h2>{{ t('Service', 'Service') }}</h2>
+    @if (session.account()) {
+      <a routerLink="/account">{{ t('Mon compte', 'My account') }}</a>
+    } @else {
+      <a routerLink="/sign-in">{{ t('Se connecter', 'Sign in') }}</a>
+      <a routerLink="/register">{{ t('Créer un compte', 'Create an account') }}</a>
+    }
+    <a routerLink="/new-agency">{{ t('Ouvrir mon agence', 'Open my agency') }}</a>
+    <a routerLink="/credits">{{ t('Crédits des photos', 'Photo credits') }}</a>
+  </nav>
+</footer>

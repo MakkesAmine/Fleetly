@@ -1,0 +1,318 @@
+@if (detail(); as d) {
+  @let r = d.reservation;
+  <header>
+    <div>
+      <p class="fl-state" [attr.data-state]="late() ? 'Alert' : r.status">
+        {{ late() ? t('En retard', 'Late') : labels.status(r.status) }}
+      </p>
+      <h1>{{ r.customerName }}</h1>
+      <p class="fl-quiet">
+        {{ r.code }},
+        {{
+          r.source === 'Desk'
+            ? t('prise au comptoir', 'made at the desk')
+            : t('prise en ligne', 'made online')
+        }}
+      </p>
+    </div>
+    <div class="ride">
+      <fl-car-photo [photo]="r.photoKey" [body]="r.body" [paint]="r.paint" sizes="260px" eager />
+      <p>
+        <a class="fl-link" [routerLink]="office.page('fleet', r.vehicleId)">{{ r.vehicleName }}</a>
+        <fl-plate [plate]="r.plate" />
+      </p>
+    </div>
+  </header>
+
+  <div class="journey" aria-hidden="true">
+    <span
+      ><b>{{ format.time(r.startsAt) }}</b
+      >{{ format.day(r.startsAt) }}</span
+    >
+    <i [class.done]="r.status === 'Completed'" [class.half]="r.status === 'InProgress'"></i>
+    <span
+      ><b>{{ format.time(r.endsAt) }}</b
+      >{{ format.day(r.endsAt) }}</span
+    >
+  </div>
+  <p class="fl-visually-hidden">
+    {{ t('Du', 'From') }} {{ format.moment(r.startsAt) }} {{ t('au', 'to') }}
+    {{ format.moment(r.endsAt) }}
+  </p>
+
+  <div class="fl-row actions">
+    @if (r.status === 'Confirmed') {
+      <a matButton="filled" [routerLink]="['departure']">{{
+        t('Remettre les clés', 'Hand over the keys')
+      }}</a>
+      <button matButton="outlined" (click)="addDriver()">
+        {{ t('Ajouter un conducteur', 'Add a driver') }}
+      </button>
+      <a matButton="outlined" [routerLink]="office.page('calendar')">{{
+        t('Changer de voiture au calendrier', 'Change car in the calendar')
+      }}</a>
+      <button matButton="outlined" (click)="cancel()">{{ t('Annuler', 'Cancel') }}</button>
+    } @else if (r.status === 'InProgress') {
+      <a matButton="filled" [routerLink]="['return']">{{
+        t('Reprendre la voiture', 'Take the car back')
+      }}</a>
+      <button matButton="outlined" (click)="extend()">{{ t('Prolonger', 'Extend') }}</button>
+      <button matButton="outlined" (click)="declareLate()">
+        {{ t('Retour en retard', 'Late return') }}
+      </button>
+      <button matButton="outlined" (click)="substitute()">
+        {{ t('Donner une autre voiture', 'Give another car') }}
+      </button>
+      <button matButton="outlined" (click)="addDriver()">
+        {{ t('Ajouter un conducteur', 'Add a driver') }}
+      </button>
+    } @else if (r.status === 'PendingPayment') {
+      <button matButton="filled" (click)="money(false)">
+        {{ t('Noter un paiement', 'Record a payment') }}
+      </button>
+      <button matButton="outlined" (click)="confirm()">
+        {{ t('Confirmer sans attendre', 'Confirm without waiting') }}
+      </button>
+      <button matButton="outlined" (click)="cancel()">{{ t('Annuler', 'Cancel') }}</button>
+    }
+  </div>
+  @if (r.status === 'PendingPayment') {
+    <p class="fl-notice wait">
+      {{ t('Le client paie', 'The customer pays') }}
+      <strong>{{ format.money(r.advanceMillimes - d.account.receivedMillimes) }}</strong>
+      {{ labels.way(r.paymentWay) }} {{ t('avant', 'before') }} {{ format.moment(r.expiresAt!) }}.
+      @if (r.transferDeclaredAt; as at) {
+        {{ t('Virement annoncé le', 'Transfer announced on') }} {{ format.moment(at) }},
+        {{ t('référence', 'reference') }} <strong>{{ r.transferReference }}</strong>{{
+          t(' : vérifiez votre compte.', ': check your account.')
+        }}
+      } @else {
+        {{
+          t(
+            'Sans paiement, la voiture redevient libre toute seule.',
+            'Without a payment, the car becomes free again by itself.'
+          )
+        }}
+      }
+    </p>
+  } @else if (toGiveBack()) {
+    <p class="fl-notice wait">
+      {{ t('Il reste', 'There is') }} <strong>{{ format.money(toGiveBack()) }}</strong>
+      {{ t('à rendre au client.', 'to give back to the customer.') }}
+      <button type="button" class="fl-link" (click)="money(true)">
+        {{ t('Noter le remboursement', 'Record the refund') }}
+      </button>
+    </p>
+  }
+
+  <div class="sides">
+    <section class="fl-stack fl-sheet">
+      <h2>{{ t('Client', 'Customer') }}</h2>
+      <dl class="fl-facts">
+        <dt>{{ t('Téléphone', 'Phone') }}</dt>
+        <dd>{{ d.customer.phone }}</dd>
+        <dt>E-mail</dt>
+        <dd>{{ d.customer.email }}</dd>
+        <dt>{{ t('Adresse', 'Address') }}</dt>
+        <dd>{{ d.customer.address }}, {{ d.customer.city }}</dd>
+        <dt>{{ t('Fiche', 'Record') }}</dt>
+        <dd>
+          <a class="fl-link" [routerLink]="office.page('customers', d.customer.id)">{{
+            t('Voir ses locations', 'See their rentals')
+          }}</a>
+        </dd>
+      </dl>
+      <h2>{{ t('Conducteurs', 'Drivers') }}</h2>
+      <ul class="fl-lanes tight">
+        @for (driver of d.drivers; track driver.id) {
+          <li class="fl-row fl-spread">
+            <span>
+              <strong>{{ driver.fullName }}</strong><br />
+              <span class="fl-quiet">
+                {{ t('Permis', 'Licence') }} {{ driver.licenseNumber }}, {{ t('du', 'issued') }}
+                {{ format.shortDay(driver.licenseIssuedOn) }}. {{ t('Né le', 'Born') }}
+                {{ format.shortDay(driver.birthDate) }}
+                @if (driver.document; as document) {
+                  <br />{{ labels.identity(document.kind) }} {{ document.number }}
+                }
+              </span>
+            </span>
+            @if (!driver.isMain && r.status === 'Confirmed') {
+              <button type="button" class="fl-link" (click)="removeDriver(driver)">
+                {{ t('Retirer', 'Remove') }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+      <h2>{{ t('Documents', 'Documents') }}</h2>
+      <fl-documents [documents]="d.documents" [base]="office.api('files/')" />
+      @if (d.handovers.length) {
+        <h2>{{ t('Remises de clés', 'Handovers') }}</h2>
+        <div
+          class="fl-table-box"
+          tabindex="0"
+          role="group"
+          [attr.aria-label]="t('Tableau, défilable', 'Table, scrollable')"
+        >
+          <table class="fl-table">
+            <thead>
+              <tr>
+                <th>{{ t('Étape', 'Step') }}</th>
+                <th>{{ t('Quand', 'When') }}</th>
+                <th class="right">{{ t('Compteur', 'Odometer') }}</th>
+                <th>{{ t('Carburant', 'Fuel') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (step of d.handovers; track step.at) {
+                <tr>
+                  <td>
+                    {{
+                      step.direction === 'Out' ? t('Départ', 'Departure') : t('Retour', 'Return')
+                    }}
+                  </td>
+                  <td>{{ format.moment(step.at) }}</td>
+                  <td class="right">{{ format.km(step.odometerKm) }}</td>
+                  <td>{{ format.fuel(step.fuelEighths) }}</td>
+                </tr>
+                @if (step.note) {
+                  <tr>
+                    <td colspan="4" class="fl-quiet">{{ step.note }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (d.messages.length) {
+        <h2>{{ t('Messages au client', 'Messages to the customer') }}</h2>
+        <fl-messages [messages]="d.messages" [phone]="d.customer.phone" />
+      }
+    </section>
+    <aside class="fl-stack">
+      @if (written(d.contract); as contract) {
+        <div class="fl-sheet contract">
+          <fl-icon name="paper" />
+          <div>
+            <h2>{{ t('Contrat', 'Contract') }} {{ contract.number }}</h2>
+            <p class="fl-state" [attr.data-state]="contractState().state">
+              {{ contractState().words }}
+            </p>
+          </div>
+          <div class="fl-row">
+            <a matButton="filled" [routerLink]="['contract']">{{
+              contract.status !== 'Draft'
+                ? t('Voir et envoyer', 'See and send')
+                : contract.filled
+                  ? t('Revoir le contrat', 'Review the contract')
+                  : t('Remplir le contrat', 'Fill in the contract')
+            }}</a>
+            <button matButton="outlined" (click)="print()">{{ t('Imprimer', 'Print') }}</button>
+          </div>
+        </div>
+      }
+      <div class="fl-sheet fl-stack">
+        <fl-price-table
+          [quote]="d.quote"
+          [total]="t('Prix de la location', 'Price of the rental')"
+        />
+        <table class="fl-sum">
+          <caption class="fl-visually-hidden">
+            {{
+              t('Paiements', 'Payments')
+            }}
+          </caption>
+          <tbody>
+            @for (payment of d.payments; track payment.id) {
+              <tr [class.void]="payment.corrected || payment.correctsId">
+                <td>
+                  <span class="line">{{
+                    payment.direction === 'In' ? t('Reçu', 'Received') : t('Rendu', 'Given back')
+                  }}</span>, {{ labels.method(payment.method).toLowerCase() }}
+                  <small
+                    >{{ format.moment(payment.at)
+                    }}{{ payment.recordedBy ? ', ' + payment.recordedBy : ''
+                    }}{{ payment.reference ? ', ' + payment.reference : ''
+                    }}{{ payment.note ? ', ' + payment.note : '' }}
+                    @if (!payment.corrected && !payment.correctsId) {
+                      <button type="button" class="fl-link" (click)="correct(payment)">
+                        {{ t('Corriger', 'Correct') }}
+                      </button>
+                    }
+                  </small>
+                </td>
+                <td>
+                  <span class="line"
+                    >{{ payment.direction === 'In' ? '' : '− '
+                    }}{{ format.money(payment.amountMillimes) }}</span
+                  >
+                </td>
+              </tr>
+            }
+            @if (toGiveBack(); as amount) {
+              <tr class="total">
+                <td>{{ t('À rendre au client', 'To give back') }}</td>
+                <td>{{ format.money(amount) }}</td>
+              </tr>
+            } @else if (r.status !== 'Expired') {
+              <tr class="total">
+                <td>{{ t('Reste à encaisser', 'Left to collect') }}</td>
+                <td>{{ format.money(toReceive()) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (toReceive() && r.status !== 'PendingPayment') {
+          <p>
+            <button matButton="outlined" (click)="money(false)">
+              {{ t('Noter un paiement', 'Record a payment') }}
+            </button>
+          </p>
+        }
+        <dl class="fl-facts">
+          <dt>{{ t('Caution', 'Deposit') }}</dt>
+          <dd>
+            {{ format.dinars(d.depositMillimes) }}
+            @if (d.deposit; as deposit) {
+              @switch (deposit.status) {
+                @case ('Held') {
+                  ({{ t('déposée', 'held') }})
+                }
+                @case ('Released') {
+                  ({{ t('rendue', 'given back') }})
+                }
+                @case ('PartlyKept') {
+                  ({{ format.money(deposit.keptMillimes) }} {{ t('gardés', 'kept')
+                  }}{{ t(' :', ':') }} {{ deposit.reason }})
+                }
+              }
+            }
+          </dd>
+          <dt>{{ t('Papiers de la voiture', 'Papers of the car') }}</dt>
+          <dd>
+            {{
+              d.papersValidUntil
+                ? t('valables jusqu’au', 'valid until') + ' ' + format.shortDay(d.papersValidUntil)
+                : t('incomplets', 'incomplete')
+            }}
+          </dd>
+        </dl>
+      </div>
+      <div class="fl-sheet">
+        <h2>{{ t('Dégâts notés sur la voiture', 'Damage noted on the car') }}</h2>
+        <fl-car-plan [paint]="r.paint" [known]="d.openMarks" readonly />
+      </div>
+    </aside>
+  </div>
+} @else if (resource.error()) {
+  <h1>{{ t('Réservation introuvable', 'Reservation not found') }}</h1>
+  <p>
+    <a class="fl-link" [routerLink]="office.page('reservations')">{{
+      t('Voir les réservations', 'See the reservations')
+    }}</a>
+  </p>
+} @else {
+  <div class="fl-loading"></div>
+}

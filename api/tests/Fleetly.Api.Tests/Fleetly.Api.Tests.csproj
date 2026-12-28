@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Test names read as sentences: Ready_is_unavailable_when_the_database_cannot_be_reached -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fleetly.Api/Fleetly.Api.csproj" />
+    <ProjectReference Include="../../src/Fleetly.Migrator/Fleetly.Migrator.csproj" />
+    <ProjectReference Include="../../src/Fleetly.GpsSimulator/Fleetly.GpsSimulator.csproj" />
+  </ItemGroup>
+
+</Project>

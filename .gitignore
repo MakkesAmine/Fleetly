@@ -1,0 +1,36 @@
+# Private working files: never published (only a complete README is)
+*.md
+!README.md
+/docs/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+*.log
+
+# Editors
+.idea/
+.vscode/
+
+# Web
+node_modules/
+web/dist/
+web/.angular/
+web/coverage/
+web/test-results/
+web/playwright-report/
+
+# Local data: map extracts, generated PDFs, uploaded pictures, backups
+.data/
+/backups/

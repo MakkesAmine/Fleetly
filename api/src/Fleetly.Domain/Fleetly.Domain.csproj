@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The rules of the trade. No database, no web framework: every rule here is a plain function. -->
+
+</Project>

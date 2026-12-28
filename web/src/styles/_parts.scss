@@ -1,0 +1,519 @@
+// The parts that every page shares. A list is a road with lanes, not a grid of cards.
+
+.fl-link {
+  text-align: left;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.fl-quiet {
+  color: var(--fl-grey);
+}
+
+.fl-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.fl-spread {
+  justify-content: space-between;
+}
+
+.fl-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.fl-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+
+  .fl-input {
+    margin-top: 5px;
+  }
+}
+
+.fl-input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--fl-grey);
+  border-radius: 10px;
+  background: var(--fl-white);
+  color: inherit;
+  font: 500 16px/1.4 var(--fl-text);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+
+  &:hover {
+    border-color: var(--fl-petrol);
+  }
+
+  &:focus-visible {
+    border-color: var(--fl-petrol);
+    outline-offset: 0;
+    box-shadow: 0 0 0 7px rgb(53 180 242 / 0.22);
+  }
+
+  &:disabled {
+    background: var(--fl-limewash);
+    color: var(--fl-grey);
+  }
+}
+
+textarea.fl-input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+select.fl-input {
+  padding-right: 34px;
+  appearance: none;
+  background: var(--fl-white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230b3b46' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E")
+    no-repeat right 13px center;
+}
+
+input[type='color'].fl-input {
+  padding: 4px;
+}
+
+.fl-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 6px 22px;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.fl-check {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  font-weight: 550;
+  cursor: pointer;
+
+  a {
+    color: inherit;
+  }
+
+  input {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    margin: 1px 0 0;
+    accent-color: var(--fl-petrol);
+  }
+}
+
+.fl-chip {
+  min-height: 40px;
+  padding: 7px 15px;
+  border: 1.5px solid var(--fl-line);
+  border-radius: 999px;
+  background: var(--fl-white);
+  color: inherit;
+  font: 600 15px/1.3 var(--fl-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    scale 0.12s;
+
+  &:hover {
+    border-color: var(--fl-petrol);
+  }
+
+  &:active {
+    scale: 0.96;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-current='page'] {
+    border-color: var(--fl-petrol);
+    background: var(--fl-petrol);
+    color: var(--fl-white);
+  }
+}
+
+// State of a reservation, a car, a case: a shape as well as a colour
+.fl-state {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 22px;
+    height: 11px;
+    border-radius: 6px;
+    background: var(--fl-azure);
+  }
+
+  &[data-state='InProgress']::before,
+  &[data-state='OnTheRoad']::before {
+    background:
+      radial-gradient(circle at calc(100% - 6px) 50%, var(--fl-white) 0 2.4px, transparent 3px),
+      var(--fl-petrol);
+  }
+
+  &[data-state='PendingPayment']::before,
+  &[data-state='Pending']::before,
+  &[data-state='Open']::before {
+    background: none;
+    box-shadow: inset 0 0 0 2.5px var(--fl-azure);
+  }
+
+  &[data-state='Completed']::before,
+  &[data-state='Closed']::before,
+  &[data-state='Gone']::before {
+    background: #b9cad0;
+  }
+
+  &[data-state='Expired']::before,
+  &[data-state='Cancelled']::before,
+  &[data-state='Failed']::before {
+    height: 3px;
+    background: var(--fl-grey);
+  }
+
+  &[data-state='Workshop']::before,
+  &[data-state='InRepair']::before {
+    background: repeating-linear-gradient(-45deg, #8fa6ae 0 3px, #dce6e9 3px 6px);
+  }
+
+  &[data-state='Overdue']::before,
+  &[data-state='Alert']::before {
+    background: repeating-linear-gradient(-45deg, var(--fl-stop) 0 4px, var(--fl-white) 4px 8px);
+    box-shadow: inset 0 0 0 1.5px var(--fl-stop);
+  }
+
+  &[data-state='Soon']::before {
+    background: var(--fl-peach);
+  }
+}
+
+.fl-lanes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 14px 0;
+    border-bottom: 2px dashed var(--fl-line);
+  }
+
+  > li:last-child {
+    border-bottom: 0;
+  }
+
+  &.tight > li {
+    padding: 8px 0;
+  }
+}
+
+.fl-table-box {
+  position: relative;
+  overflow-x: auto;
+  border-radius: 18px;
+  background: var(--fl-pane-strong);
+  box-shadow: var(--fl-pane-edge), var(--fl-pane-shade);
+}
+
+.fl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th,
+  td {
+    padding: 11px 14px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    color: var(--fl-grey);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--fl-line);
+  }
+
+  tbody tr {
+    transition: background 0.18s;
+  }
+
+  tbody tr:hover {
+    background: rgb(217 240 251 / 0.5);
+  }
+
+  .right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  tfoot td {
+    border-top: 2px solid var(--fl-petrol);
+    font-weight: 700;
+  }
+}
+
+// Sums: labels on the left, figures aligned on the right, a strong last line
+.fl-sum {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  td {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--fl-line);
+  }
+
+  td:last-child {
+    padding-left: 20px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .total td {
+    padding-top: 11px;
+    border: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+}
+
+.fl-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 20px;
+  margin: 0;
+
+  dt {
+    color: var(--fl-grey);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+// A pane of glass on the pale ground of the page. Nothing moves behind it: no blur to compute.
+.fl-sheet {
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--fl-pane-strong), var(--fl-pane));
+  box-shadow: var(--fl-pane-edge), var(--fl-pane-shade);
+
+  > h2 {
+    margin-bottom: 14px;
+    font-size: 21px;
+  }
+}
+
+// The same glass over something that moves or scrolls
+.fl-glass {
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: var(--fl-pane-edge), var(--fl-pane-shade);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .fl-glass {
+    background: linear-gradient(165deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.62));
+    backdrop-filter: var(--fl-blur);
+  }
+}
+
+// Pages of one section, or parts of one record
+.fl-tabs {
+  display: inline-flex;
+  gap: 3px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: rgb(11 59 70 / 0.07);
+  scrollbar-width: none;
+
+  a,
+  button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: 600 15px/1.3 var(--fl-text);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.22s,
+      box-shadow 0.22s;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.6);
+    }
+
+    &.here,
+    &[aria-selected='true'] {
+      background: var(--fl-white);
+      box-shadow: 0 1px 3px rgb(11 59 70 / 0.24);
+    }
+  }
+}
+
+.fl-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fl-petrol);
+  color: var(--fl-white);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 22px;
+  text-align: center;
+
+  &.alert {
+    background: var(--fl-stop);
+  }
+}
+
+// How much of an interval is used, of a duration has passed
+.fl-gauge {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(11 59 70 / 0.1);
+
+  i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: #1784c4;
+    transition: width 0.5s var(--fl-soft);
+  }
+
+  &[data-level='Soon'] i {
+    background: #e08a5c;
+  }
+
+  &[data-level='Overdue'] i {
+    background: var(--fl-stop);
+  }
+}
+
+.fl-notice {
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--fl-azure-light);
+
+  &.alert {
+    background: var(--fl-stop);
+    color: var(--fl-white);
+    --fl-focus: var(--fl-white);
+  }
+}
+
+.fl-error {
+  color: var(--fl-stop);
+  font-weight: 600;
+}
+
+.fl-empty {
+  padding: 26px 0;
+  color: var(--fl-grey);
+}
+
+.fl-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+  margin-bottom: 22px;
+
+  > div:first-child {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: clamp(28px, 2.8vw, 40px);
+  }
+
+  p {
+    margin-top: 5px;
+    color: var(--fl-grey);
+  }
+}
+
+// While something is on its way: the dashes of the road move
+.fl-loading {
+  height: 5px;
+  margin: 40px 0;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--fl-petrol) 0 40px, transparent 40px 76px);
+  animation: fl-loading 0.6s linear infinite;
+}
+
+@keyframes fl-loading {
+  to {
+    background-position-x: 76px;
+  }
+}
+
+@media (max-width: 620px) {
+  .fl-table th,
+  .fl-table td {
+    padding: 9px 11px;
+  }
+}
+
+a + fl-plate,
+strong + fl-plate,
+a + .fl-state {
+  margin-left: 9px;
+}
